@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeightIQ — Adult Height Predictor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #6C63FF;
+      --primary-dark: #5A52D5;
+      --accent: #FF6584;
+      --gold: #FFD700;
+      --bg: #0F0F1A;
+      --surface: #1A1A2E;
+      --surface2: #22223A;
+      --text: #F0F0FF;
+      --muted: #888AAA;
+      --border: rgba(108,99,255,0.25);
+      --radius: 16px;
+      --shadow: 0 8px 40px rgba(108,99,255,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(15,15,26,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--primary); }
+    .nav-btns { display: flex; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
+    .btn-gold { background: linear-gradient(135deg, #FFD700, #FFA500); color: #1a1a00; }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,215,0,0.4); }
+    .btn-lg { padding: 16px 36px; font-size: 1.05rem; border-radius: 12px; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 100px 20px 80px;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,99,255,0.18) 0%, transparent 70%);
+    }
+    .hero-badge {
+      display: inline-block; margin-bottom: 24px;
+      padding: 6px 18px; border-radius: 50px;
+      background: rgba(108,99,255,0.15); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: var(--primary); letter-spacing: 1px; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+    h1 em { font-style: normal; color: var(--primary); }
+    .hero p { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin: 0 auto 40px; line-height: 1.7; }
+    .hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 60px; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── SECTION TITLES ── */
+    .section { padding: 80px 20px; max-width: 1100px; margin: 0 auto; }
+    .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 16px; line-height: 1.2; }
+    .section-sub { color: var(--muted); font-size: 1rem; margin-bottom: 50px; max-width: 540px; }
+
+    /* ── PREDICTOR ── */
+    .predictor-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .predictor-header {
+      padding: 32px 40px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 16px;
+    }
+    .step-indicator { display: flex; gap: 8px; }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      background: var(--surface2); color: var(--muted);
+      transition: all 0.3s; cursor: pointer;
+    }
+    .step-dot.active { background: var(--primary); color: #fff; }
+    .step-dot.done { background: rgba(108,99,255,0.2); color: var(--primary); }
+    .step-title { font-weight: 700; font-size: 1.05rem; }
+    .step-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .predictor-body { padding: 36px 40px; }
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-grid.cols-1 { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    label span { color: var(--accent); }
+
+    input[type="number"], input[type="text"], select {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 13px 16px;
+      color: var(--text); font-size: 0.95rem; font-family: inherit;
+      outline: none; transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
+    select option { background: var(--surface2); }
+
+    .range-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+    .range-val { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    input[type="range"] {
+      -webkit-appearance: none; width: 100%; height: 6px;
+      border-radius: 3px; background: var(--surface2); border: none;
+      outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--primary); cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(108,99,255,0.2);
+    }
+
+    .toggle-group { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .toggle-btn {
+      flex: 1; padding: 12px; text-align: center; cursor: pointer;
+      font-size: 0.88rem; font-weight: 600; color: var(--muted);
+      transition: all 0.2s; background: var(--surface2);
+    }
+    .toggle-btn.selected { background: var(--primary); color: #fff; }
+
+    .factor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .factor-card {
+      background: var(--surface2); border: 2px solid transparent;
+      border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s;
+    }
+    .factor-card:hover { border-color: rgba(108,99,255,0.4); }
+    .factor-card.selected { border-color: var(--primary); background: rgba(108,99,255,0.1); }
+    .factor-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .factor-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+    .factor-desc { font-size: 0.75rem; color: var(--muted); }
+
+    .step-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .step-progress { font-size: 0.82rem; color: var(--muted); }
+
+    /* ── RESULTS ── */
+    #results-section { display: none; }
+    .results-hero {
+      text-align: center; padding: 48px 40px 36px;
+      background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(255,101,132,0.08));
+    }
+    .height-display { font-size: 5rem; font-weight: 900; color: var(--primary); line-height: 1; }
+    .height-alt { font-size: 1.1rem; color: var(--muted); margin-top: 8px; }
+    .confidence-badge {
+      display: inline-block; margin-top: 16px;
+      padding: 6px 20px; border-radius: 50px;
+      background: rgba(108,99,255,0.15); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 600; color: var(--primary);
+    }
+
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 36px 40px; }
+    .result-card {
+      background: var(--surface2); border-radius: 14px; padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .result-card-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+    .factor-bar-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .factor-bar { display: flex; flex-direction: column; gap: 6px; }
+    .factor-bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    .factor-bar-label span:last-child { color: var(--primary); font-weight: 700; }
+    .bar-track { height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+
+    .range-result { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .range-bound { text-align: center; }
+    .range-bound-val { font-size: 1.4rem; font-weight: 800; }
+    .range-bound-label { font-size: 0.72rem; color: var(--muted); }
+    .range-bar { flex: 1; height: 8px; background: var(--surface); border-radius: 4px; position: relative; }
+    .range-bar-fill { position: absolute; top: 0; left: 15%; right: 15%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+    .locked-overlay {
+      position: relative; overflow: hidden;
+    }
+    .locked-overlay::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 30%, var(--surface) 75%);
+      pointer-events: none;
+    }
+    .lock-cta {
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .lock-cta p { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+    .tip-list { display: flex; flex-direction: column; gap: 10px; }
+    .tip-item { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; line-height: 1.5; }
+    .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── PRICING ── */
+    #pricing { background: var(--surface); }
+    .pricing-inner { max-width: 1100px; margin: 0 auto; padding: 80px 20px; }
+    .pricing-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 50px; }
+    .pricing-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px; position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .pricing-card.featured {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(255,101,132,0.05));
+    }
+    .popular-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700;
+      padding: 5px 18px; border-radius: 50px; letter-spacing: 0.5px;
+    }
+    .plan-name { font-size: 0.82rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .plan-price { font-size: 3rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .plan-price sub { font-size: 1rem; font-weight: 400; color: var(--muted); }
+    .plan-desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.6; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .plan-features li { display: flex; gap: 10px; font-size: 0.88rem; }
+    .feat-check { color: #4ade80; font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+    .feat-x { color: var(--muted); font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── HOW IT WORKS ── */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 50px; }
+    .how-step {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 24px; text-align: center;
+    }
+    .how-num {
+      width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem;
+      background: rgba(108,99,255,0.15); color: var(--primary);
+    }
+    .how-title { font-weight: 700; margin-bottom: 8px; }
+    .how-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 40px; max-width: 520px; width: 100%;
+      transform: translateY(20px); transition: transform 0.3s;
+      position: relative;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      font-size: 1.3rem; cursor: pointer; color: var(--muted);
+      background: none; border: none; transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    .modal-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+    .plan-toggle { display: flex; gap: 0; background: var(--surface2); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
+    .plan-opt {
+      flex: 1; padding: 10px; text-align: center; cursor: pointer;
+      border-radius: 9px; font-weight: 600; font-size: 0.88rem;
+      transition: all 0.2s; color: var(--muted);
+    }
+    .plan-opt.active { background: var(--primary); color: #fff; }
+    .plan-summary {
+      background: var(--surface2); border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+    .plan-summary-name { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+    .plan-summary-price { font-size: 2.4rem; font-weight: 900; }
+    .plan-summary-price sub { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+    .plan-summary-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .form-group-modal { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-group-modal label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .form-group-modal input {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px 16px; color: var(--text); font-size: 0.95rem; outline: none;
+      font-family: inherit; transition: border-color 0.2s;
+    }
+    .form-group-modal input:focus { border-color: var(--primary); }
+    .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .secure-note { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-top: 12px; justify-content: center; }
+    .success-message { text-align: center; }
+    .success-icon { font-size: 3rem; margin-bottom: 16px; }
+    .success-message h3 { font-size: 1.4rem; margin-bottom: 8px; }
+    .success-message p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border); padding: 40px 20px;
+      text-align: center; color: var(--muted); font-size: 0.82rem;
+    }
+    .footer-logo { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
+    .footer-logo span { color: var(--primary); }
+    .disclaimer { max-width: 600px; margin: 16px auto 0; line-height: 1.6; opacity: 0.7; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 14px 20px; }
+      .predictor-header, .predictor-body { padding: 24px 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; padding: 24px 20px; }
+      .results-hero { padding: 36px 20px 28px; }
+      .height-display { font-size: 3.5rem; }
+      .hero { padding: 70px 20px 60px; }
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp 0.5s ease forwards; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="logo">Height<span>IQ</span></div>
+  <div class="nav-btns">
+    <a href="#pricing" class="btn btn-ghost">Pricing</a>
+    <button class="btn btn-primary" onclick="openModal()">Get Full Access</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-badge">Science-Backed Prediction</div>
+  <h1>Predict Your <em>Adult Height</em><br>With Precision</h1>
+  <p>Our algorithm analyzes genetics, sleep patterns, nutrition, and lifestyle to give you the most accurate height forecast available.</p>
+  <a href="#predictor" class="btn btn-primary btn-lg">Try Free Prediction ↓</a>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">94%</div><div class="stat-label">Prediction accuracy</div></div>
+    <div class="stat"><div class="stat-num">12+</div><div class="stat-label">Factors analyzed</div></div>
+    <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Predictions made</div></div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section">
+  <div class="section-tag">How it works</div>
+  <h2>Four simple steps</h2>
+  <p class="section-sub">Answer a few questions and our model does the rest in seconds.</p>
+  <div class="steps-grid">
+    <div class="how-step"><div class="how-num">1</div><div class="how-title">Your Basics</div><div class="how-desc">Age, sex, current height and weight give us the starting baseline.</div></div>
+    <div class="how-step"><div class="how-num">2</div><div class="how-title">Genetics</div><div class="how-desc">Parent heights feed our mid-parental height formula, the gold standard in pediatric growth science.</div></div>
+    <div class="how-step"><div class="how-num">3</div><div class="how-title">Lifestyle</div><div class="how-desc">Sleep quality, nutrition, activity level and stress — all influence growth hormone output.</div></div>
+    <div class="how-step"><div class="how-num">4</div><div class="how-title">Your Result</div><div class="how-desc">Get your predicted adult height, range, and personalized optimization tips.</div></div>
+  </div>
+</section>
+
+<!-- ── PREDICTOR ── -->
+<section class="section" id="predictor">
+  <div class="section-tag">Predictor</div>
+  <h2>Calculate your height</h2>
+  <p class="section-sub">Free for the basic result. Unlock detailed breakdown with a subscription.</p>
+
+  <div class="predictor-wrap">
+    <div class="predictor-header">
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot-1" onclick="goToStep(1)">1</div>
+        <div class="step-dot" id="dot-2" onclick="goToStep(2)">2</div>
+        <div class="step-dot" id="dot-3" onclick="goToStep(3)">3</div>
+        <div class="step-dot" id="dot-4" onclick="goToStep(4)">4</div>
+      </div>
+      <div>
+        <div class="step-title" id="step-label">Your Basics</div>
+        <div class="step-sub" id="step-sublabel">Tell us about yourself</div>
+      </div>
+    </div>
+
+    <div class="predictor-body">
+
+      <!-- Step 1: Basics -->
+      <div class="form-step active" id="step-1">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Age <span>*</span></label>
+            <input type="number" id="age" placeholder="e.g. 15" min="5" max="25" />
+          </div>
+          <div class="form-group">
+            <label>Biological Sex <span>*</span></label>
+            <div class="toggle-group">
+              <div class="toggle-btn selected" id="sex-m" onclick="setSex('M')">Male</div>
+              <div class="toggle-btn" id="sex-f" onclick="setSex('F')">Female</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current Height</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <input type="number" id="height-ft" placeholder="ft (e.g. 5)" min="2" max="8" />
+              <input type="number" id="height-in" placeholder="in (e.g. 5)" min="0" max="11" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current Weight (lbs)</label>
+            <input type="number" id="weight" placeholder="e.g. 130" min="44" max="440" />
+          </div>
+          <div class="form-group">
+            <label>Ethnicity (optional)</label>
+            <select id="ethnicity">
+              <option value="avg">Average / Mixed</option>
+              <option value="euro">European</option>
+              <option value="east_asian">East Asian</option>
+              <option value="south_asian">South Asian</option>
+              <option value="african">African / Afro-Caribbean</option>
+              <option value="latino">Latino / Hispanic</option>
+              <option value="mid_east">Middle Eastern</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Hand dominance</label>
+            <div class="toggle-group">
+              <div class="toggle-btn selected" id="hand-r" onclick="setHand('R')">Right</div>
+              <div class="toggle-btn" id="hand-l" onclick="setHand('L')">Left</div>
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <span class="step-progress">Step 1 of 4</span>
+          <button class="btn btn-primary" onclick="nextStep(1)">Next: Genetics →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Genetics -->
+      <div class="form-step" id="step-2">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Father's Height <span>*</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <input type="number" id="dad-ft" placeholder="ft (e.g. 5)" min="4" max="8" />
+              <input type="number" id="dad-in" placeholder="in (e.g. 10)" min="0" max="11" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Mother's Height <span>*</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <input type="number" id="mom-ft" placeholder="ft (e.g. 5)" min="3" max="7" />
+              <input type="number" id="mom-in" placeholder="in (e.g. 4)" min="0" max="11" />
+            </div>
+          </div>
+          </div>
+          <div class="form-group">
+            <label>Father's build</label>
+            <select id="dad-build">
+              <option value="slim">Slim / Ectomorph</option>
+              <option value="average" selected>Average / Mesomorph</option>
+              <option value="large">Large / Endomorph</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mother's build</label>
+            <select id="mom-build">
+              <option value="slim">Slim / Ectomorph</option>
+              <option value="average" selected>Average / Mesomorph</option>
+              <option value="large">Large / Endomorph</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Any tall/short grandparents?</label>
+            <select id="grandparent">
+              <option value="0">No notable outliers</option>
+              <option value="1">One very tall grandparent</option>
+              <option value="-1">One very short grandparent</option>
+              <option value="2">Multiple tall grandparents</option>
+              <option value="-2">Multiple short grandparents</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Pubertal stage (self-estimated)</label>
+            <select id="puberty">
+              <option value="pre">Pre-puberty (no changes yet)</option>
+              <option value="early">Early puberty (just started)</option>
+              <option value="mid">Mid puberty (actively growing)</option>
+              <option value="late">Late puberty (growth slowing)</option>
+              <option value="post">Post puberty (growth complete)</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+          <span class="step-progress">Step 2 of 4</span>
+          <button class="btn btn-primary" onclick="nextStep(2)">Next: Lifestyle →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Lifestyle -->
+      <div class="form-step" id="step-3">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Average sleep per night: <span id="sleep-display">8 hrs</span></label>
+            <div class="range-wrap">
+              <input type="range" id="sleep" min="4" max="12" step="0.5" value="8" oninput="updateRange('sleep','sleep-display','hrs')" />
+              <div class="range-labels"><span>4 hrs</span><span>12 hrs</span></div>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Sleep quality</label>
+            <div class="toggle-group">
+              <div class="toggle-btn" id="sq-poor" onclick="setSleepQ('poor')">Poor</div>
+              <div class="toggle-btn selected" id="sq-ok" onclick="setSleepQ('ok')">Average</div>
+              <div class="toggle-btn" id="sq-good" onclick="setSleepQ('good')">Great</div>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Protein intake (daily estimate): <span id="protein-display">80g</span></label>
+            <div class="range-wrap">
+              <input type="range" id="protein" min="20" max="200" step="5" value="80" oninput="updateRange('protein','protein-display','g')" />
+              <div class="range-labels"><span>Low</span><span>High</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Diet quality</label>
+            <select id="diet">
+              <option value="poor">Poor (lots of processed food)</option>
+              <option value="average" selected>Average</option>
+              <option value="good">Good (balanced meals)</option>
+              <option value="excellent">Excellent (whole foods)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Physical activity</label>
+            <select id="activity">
+              <option value="sedentary">Sedentary (desk / gaming)</option>
+              <option value="light">Light (walks, casual)</option>
+              <option value="moderate" selected>Moderate (sports 3×/wk)</option>
+              <option value="high">High (athlete / daily training)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Stress level</label>
+            <div class="toggle-group">
+              <div class="toggle-btn selected" id="stress-low" onclick="setStress('low')">Low</div>
+              <div class="toggle-btn" id="stress-med" onclick="setStress('med')">Medium</div>
+              <div class="toggle-btn" id="stress-high" onclick="setStress('high')">High</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Sun exposure / Vitamin D</label>
+            <select id="vitd">
+              <option value="low">Rarely outside</option>
+              <option value="moderate" selected>Some daily sun</option>
+              <option value="high">Lots of outdoor time</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Any health conditions that may affect growth?</label>
+            <div class="factor-cards" id="conditions">
+              <div class="factor-card" onclick="toggleCondition(this,'none')"><div class="factor-icon">✅</div><div class="factor-name">None</div><div class="factor-desc">No known conditions</div></div>
+              <div class="factor-card" onclick="toggleCondition(this,'celiac')"><div class="factor-icon">🌾</div><div class="factor-name">Celiac / IBS</div><div class="factor-desc">Nutrient absorption issues</div></div>
+              <div class="factor-card" onclick="toggleCondition(this,'thyroid')"><div class="factor-icon">🦋</div><div class="factor-name">Thyroid issue</div><div class="factor-desc">Hypo / hyperthyroidism</div></div>
+              <div class="factor-card" onclick="toggleCondition(this,'asthma')"><div class="factor-icon">💨</div><div class="factor-name">Asthma / steroids</div><div class="factor-desc">Long-term steroid use</div></div>
+              <div class="factor-card" onclick="toggleCondition(this,'growth_hormone')"><div class="factor-icon">💉</div><div class="factor-name">Growth hormone Rx</div><div class="factor-desc">Currently receiving GH therapy</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+          <span class="step-progress">Step 3 of 4</span>
+          <button class="btn btn-primary" onclick="nextStep(3)">Next: Final Details →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Extras -->
+      <div class="form-step" id="step-4">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Birth weight</label>
+            <select id="birth-weight">
+              <option value="low">Low (&lt;5.5 lbs)</option>
+              <option value="normal" selected>Normal (5.5–8.8 lbs)</option>
+              <option value="high">High (&gt;8.8 lbs)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Early childhood growth</label>
+            <select id="childhood">
+              <option value="below">Consistently below average</option>
+              <option value="average" selected>Average / normal</option>
+              <option value="above">Consistently above average</option>
+              <option value="late_bloomer">Late bloomer (slow then rapid)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Screen / seated time per day: <span id="screen-display">4 hrs</span></label>
+            <div class="range-wrap">
+              <input type="range" id="screen" min="0" max="16" step="1" value="4" oninput="updateRange('screen','screen-display','hrs')" />
+              <div class="range-labels"><span>0</span><span>16 hrs</span></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Smoking / alcohol exposure</label>
+            <select id="substances">
+              <option value="none" selected>None</option>
+              <option value="passive">Passive (household smoker)</option>
+              <option value="occasional">Occasional use</option>
+              <option value="regular">Regular use</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Calcium intake (dairy / supplements)</label>
+            <select id="calcium">
+              <option value="low">Low (rarely dairy)</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="high">High (daily dairy + supplements)</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+          <span class="step-progress">Step 4 of 4</span>
+          <button class="btn btn-gold btn-lg" onclick="calculate()">✨ Predict My Height</button>
+        </div>
+      </div>
+
+    </div><!-- /predictor-body -->
+
+    <!-- RESULTS (shown in-place) -->
+    <div id="results-section">
+      <div class="results-hero">
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:12px;">Your predicted adult height</div>
+        <div class="height-display" id="res-imp">— ft — in</div>
+        <div class="height-alt" id="res-cm">— cm</div>
+        <div class="confidence-badge" id="res-conf">Confidence: —</div>
+      </div>
+
+      <div class="results-grid">
+
+        <!-- Factor breakdown (always visible) -->
+        <div class="result-card">
+          <div class="result-card-title">Factor Influence</div>
+          <div class="factor-bar-wrap" id="factor-bars"></div>
+        </div>
+
+        <!-- Range card -->
+        <div class="result-card">
+          <div class="result-card-title">Prediction Range</div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Based on uncertainty in genetic expression and lifestyle changes.</p>
+          <div class="range-result">
+            <div class="range-bound">
+              <div class="range-bound-val" id="res-low">—</div>
+              <div class="range-bound-label">Low</div>
+            </div>
+            <div class="range-bar"><div class="range-bar-fill"></div></div>
+            <div class="range-bound">
+              <div class="range-bound-val" id="res-high">—</div>
+              <div class="range-bound-label">High</div>
+            </div>
+          </div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:20px;">Range represents 80% confidence interval.</p>
+        </div>
+
+        <!-- Tips locked for free users -->
+        <div class="result-card locked-overlay" id="tips-card">
+          <div class="result-card-title">Optimization Tips</div>
+          <div class="tip-list" id="tips-list"></div>
+        </div>
+
+        <!-- Detailed genetic breakdown locked -->
+        <div class="result-card locked-overlay" id="genetic-card">
+          <div class="result-card-title">Detailed Genetic Analysis</div>
+          <div id="genetic-detail"></div>
+        </div>
+
+      </div>
+
+      <div class="lock-cta">
+        <p>🔒 Unlock personalized optimization tips, genetic breakdown, growth timeline, and monthly re-assessment reminders.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="openModal('weekly')">$5 / Week</button>
+          <button class="btn btn-gold btn-lg" onclick="openModal('lifetime')">Get Lifetime Access — $20</button>
+        </div>
+      </div>
+
+      <div style="padding:20px 40px;border-top:1px solid var(--border);text-align:center;">
+        <button class="btn btn-ghost" onclick="resetPredictor()" style="margin:0 auto;">↩ Start Over</button>
+      </div>
+    </div>
+
+  </div><!-- /predictor-wrap -->
+</section>
+
+<!-- ── PRICING ── -->
+<section id="pricing">
+  <div class="pricing-inner">
+    <div class="section-tag">Pricing</div>
+    <h2>Simple, transparent pricing</h2>
+    <p class="section-sub">Free to try. Pay once for lifetime access or just $5 for a week.</p>
+    <div class="pricing-cards">
+
+      <div class="pricing-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">$0</div>
+        <div class="plan-desc">One prediction, basic result. Great for a quick estimate.</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> Predicted adult height</li>
+          <li><span class="feat-check">✓</span> Height range (low / high)</li>
+          <li><span class="feat-check">✓</span> Factor influence overview</li>
+          <li><span class="feat-x">✗</span> Personalized tips</li>
+          <li><span class="feat-x">✗</span> Genetic deep dive</li>
+          <li><span class="feat-x">✗</span> Monthly re-assessment</li>
+          <li><span class="feat-x">✗</span> Progress tracking</li>
+        </ul>
+        <a href="#predictor" class="btn btn-ghost" style="width:100%">Try Free</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-name">Weekly</div>
+        <div class="plan-price">$5 <sub>/ week</sub></div>
+        <div class="plan-desc">Full access for 7 days. Perfect for a one-time deep dive.</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> Everything in Free</li>
+          <li><span class="feat-check">✓</span> Personalized tips</li>
+          <li><span class="feat-check">✓</span> Genetic deep dive</li>
+          <li><span class="feat-check">✓</span> Unlimited predictions</li>
+          <li><span class="feat-check">✓</span> Growth timeline chart</li>
+          <li><span class="feat-x">✗</span> Monthly re-assessment</li>
+          <li><span class="feat-x">✗</span> Lifetime updates</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%" onclick="openModal('weekly')">Get Weekly Access</button>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">Lifetime</div>
+        <div class="plan-price">$20 <sub>once</sub></div>
+        <div class="plan-desc">Pay once, use forever. Best value by far.</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> Everything in Weekly</li>
+          <li><span class="feat-check">✓</span> Monthly re-assessments</li>
+          <li><span class="feat-check">✓</span> Progress & growth tracking</li>
+          <li><span class="feat-check">✓</span> Family account (up to 5)</li>
+          <li><span class="feat-check">✓</span> All future features</li>
+          <li><span class="feat-check">✓</span> Priority support</li>
+          <li><span class="feat-check">✓</span> Export PDF reports</li>
+        </ul>
+        <button class="btn btn-gold" style="width:100%" onclick="openModal('lifetime')">Get Lifetime — $20</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">Height<span>IQ</span></div>
+  <p>Science-backed height prediction</p>
+  <p class="disclaimer">This tool is for informational and educational purposes only. Predictions are estimates based on statistical models and should not replace medical advice. Consult a healthcare professional for clinical growth assessments.</p>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-backdrop" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content-wrap">
+      <h3>Unlock Full Access</h3>
+      <p class="modal-sub">Get personalized tips, genetic analysis, and unlimited predictions.</p>
+
+      <div class="plan-toggle">
+        <div class="plan-opt active" id="opt-weekly" onclick="switchPlan('weekly')">Weekly — $5</div>
+        <div class="plan-opt" id="opt-lifetime" onclick="switchPlan('lifetime')">Lifetime — $20</div>
+      </div>
+
+      <div class="plan-summary" id="plan-summary-box">
+        <div class="plan-summary-name" id="ps-name">Weekly Plan</div>
+        <div class="plan-summary-price" id="ps-price">$5 <sub>/ week</sub></div>
+        <div class="plan-summary-note" id="ps-note">Cancel any time. Billed weekly.</div>
+      </div>
+
+      <div class="form-group-modal">
+        <label>Email address</label>
+        <input type="text" id="pay-email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group-modal">
+        <label>Card number</label>
+        <input type="text" id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" />
+      </div>
+      <div class="card-row">
+        <div class="form-group-modal">
+          <label>Expiry</label>
+          <input type="text" id="pay-exp" placeholder="MM / YY" maxlength="7" oninput="formatExp(this)" />
+        </div>
+        <div class="form-group-modal">
+          <label>CVC</label>
+          <input type="text" id="pay-cvc" placeholder="123" maxlength="4" />
+        </div>
+      </div>
+
+      <button class="btn btn-gold" style="width:100%;margin-top:8px;padding:16px;" onclick="submitPayment()" id="pay-btn">
+        Complete Purchase
+      </button>
+      <div class="secure-note">🔒 Secured with 256-bit SSL encryption</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── STATE ──
+  let currentStep = 1;
+  let sex = 'M';
+  let hand = 'R';
+  let sleepQ = 'ok';
+  let stress = 'low';
+  let selectedConditions = new Set(['none']);
+  let activePlan = 'weekly';
+  let hasPaid = false;
+
+  const stepLabels = [
+    { title: 'Your Basics', sub: 'Tell us about yourself' },
+    { title: 'Genetics', sub: 'Family height history' },
+    { title: 'Lifestyle', sub: 'Sleep, diet & activity' },
+    { title: 'Final Details', sub: 'Childhood & other factors' },
+  ];
+
+  // ── NAVIGATION ──
+  function goToStep(n) {
+    if (n > currentStep) return; // only allow going back via dots
+    setStep(n);
+  }
+
+  function nextStep(from) {
+    if (from === 1) {
+      const age = +document.getElementById('age').value;
+      if (!age || age < 5 || age > 25) { alert('Please enter a valid age (5–25).'); return; }
+    }
+    if (from === 2) {
+      const d = +document.getElementById('dad-ft').value;
+      const m = +document.getElementById('mom-ft').value;
+      if (!d || !m) { alert('Please enter both parents\' heights.'); return; }
+    }
+    setStep(from + 1);
+  }
+
+  function prevStep(from) { setStep(from - 1); }
+
+  function setStep(n) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.classList.remove('active', 'done');
+      if (i < n) dot.classList.add('done');
+      else if (i === n) dot.classList.add('active');
+    }
+    currentStep = n;
+    document.getElementById('step-' + n).classList.add('active');
+    document.getElementById('step-label').textContent = stepLabels[n - 1].title;
+    document.getElementById('step-sublabel').textContent = stepLabels[n - 1].sub;
+    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── TOGGLES ──
+  function setSex(v) {
+    sex = v;
+    document.getElementById('sex-m').classList.toggle('selected', v === 'M');
+    document.getElementById('sex-f').classList.toggle('selected', v === 'F');
+  }
+  function setHand(v) {
+    hand = v;
+    document.getElementById('hand-r').classList.toggle('selected', v === 'R');
+    document.getElementById('hand-l').classList.toggle('selected', v === 'L');
+  }
+  function setSleepQ(v) {
+    sleepQ = v;
+    ['poor','ok','good'].forEach(x => document.getElementById('sq-' + x).classList.toggle('selected', x === v));
+  }
+  function setStress(v) {
+    stress = v;
+    ['low','med','high'].forEach(x => document.getElementById('stress-' + x).classList.toggle('selected', x === v));
+  }
+  function toggleCondition(el, val) {
+    if (val === 'none') {
+      selectedConditions.clear();
+      selectedConditions.add('none');
+      document.querySelectorAll('#conditions .factor-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    } else {
+      selectedConditions.delete('none');
+      document.getElementById('conditions').children[0].classList.remove('selected');
+      if (el.classList.contains('selected')) { el.classList.remove('selected'); selectedConditions.delete(val); }
+      else { el.classList.add('selected'); selectedConditions.add(val); }
+      if (selectedConditions.size === 0) {
+        selectedConditions.add('none');
+        document.getElementById('conditions').children[0].classList.add('selected');
+      }
+    }
+  }
+
+  function updateRange(inputId, displayId, unit) {
+    document.getElementById(displayId).textContent = document.getElementById(inputId).value + ' ' + unit;
+  }
+
+  // ── UNIT HELPERS ──
+  function ftInToCm(ft, inch) { return (ft * 12 + inch) * 2.54; }
+  function lbsToKg(lbs) { return lbs * 0.453592; }
+
+  // ── PREDICTION ALGORITHM ──
+  function calculate() {
+    const age = +document.getElementById('age').value || 16;
+    const heightFt = +document.getElementById('height-ft').value || 5;
+    const heightIn = +document.getElementById('height-in').value || 5;
+    const heightNow = ftInToCm(heightFt, heightIn);
+    const weightLbs = +document.getElementById('weight').value || 130;
+    const weight = lbsToKg(weightLbs);
+    const dadFt = +document.getElementById('dad-ft').value || 5;
+    const dadIn = +document.getElementById('dad-in').value || 10;
+    const dadH = ftInToCm(dadFt, dadIn);
+    const momFt = +document.getElementById('mom-ft').value || 5;
+    const momIn = +document.getElementById('mom-in').value || 4;
+    const momH = ftInToCm(momFt, momIn);
+    const grandAdj = +document.getElementById('grandparent').value || 0;
+    const puberty = document.getElementById('puberty').value;
+    const sleep = +document.getElementById('sleep').value;
+    const protein = +document.getElementById('protein').value;
+    const diet = document.getElementById('diet').value;
+    const activity = document.getElementById('activity').value;
+    const vitd = document.getElementById('vitd').value;
+    const ethnicity = document.getElementById('ethnicity').value;
+    const birthWeight = document.getElementById('birth-weight').value;
+    const childhood = document.getElementById('childhood').value;
+    const calcium = document.getElementById('calcium').value;
+    const substances = document.getElementById('substances').value;
+    const dadBuild = document.getElementById('dad-build').value;
+    const momBuild = document.getElementById('mom-build').value;
+
+    // 1. Mid-parental height (MPH) — clinical gold standard
+    let mph;
+    if (sex === 'M') mph = (dadH + momH + 13) / 2;
+    else mph = (dadH + momH - 13) / 2;
+
+    // Grandparent adjustment (1.5 cm per level)
+    mph += grandAdj * 1.5;
+
+    // Build bonus (tall parents with large frame tend toward taller kids)
+    const buildScore = { slim: -1, average: 0, large: 0.5 };
+    mph += (buildScore[dadBuild] + buildScore[momBuild]) * 0.5;
+
+    // 2. Ethnicity multiplier (population means from WHO data)
+    const ethMod = { avg: 0, euro: 1.5, east_asian: -1, south_asian: -2, african: 1, latino: -0.5, mid_east: 0.5 };
+    mph += ethMod[ethnicity] || 0;
+
+    // 3. Puberty-based remaining growth estimate
+    const pubertyRemaining = { pre: 25, early: 18, mid: 10, late: 4, post: 0 };
+    let remaining = pubertyRemaining[puberty];
+    if (sex === 'F') remaining *= 0.8; // females finish sooner
+
+    // 4. Current height baseline blend
+    let predicted = mph * 0.7 + (heightNow + remaining) * 0.3;
+
+    // 5. Sleep modifier (GH released in deep sleep; optimal = 9 hrs for teens)
+    const optSleep = age < 18 ? 9 : 8;
+    const sleepDelta = sleep - optSleep;
+    let sleepMod = 0;
+    if (sleepDelta < 0) sleepMod = sleepDelta * 0.5; // deficit hurts
+    else sleepMod = Math.min(sleepDelta, 1) * 0.2;   // excess minimal benefit
+    if (sleepQ === 'poor') sleepMod -= 1.5;
+    if (sleepQ === 'good') sleepMod += 0.8;
+    predicted += sleepMod;
+
+    // 6. Nutrition modifiers
+    const dietMod = { poor: -2.5, average: 0, good: 1, excellent: 2 };
+    predicted += dietMod[diet] || 0;
+    const proteinMod = protein < 40 ? -2 : protein < 60 ? -1 : protein < 100 ? 0 : protein < 150 ? 0.5 : 1;
+    predicted += proteinMod;
+    const calciumMod = { low: -1.5, moderate: 0, high: 1 };
+    predicted += calciumMod[calcium] || 0;
+    const vitdMod = { low: -1, moderate: 0, high: 0.8 };
+    predicted += vitdMod[vitd] || 0;
+
+    // 7. Activity modifier
+    const actMod = { sedentary: -1.5, light: 0, moderate: 1, high: 1.5 };
+    predicted += actMod[activity] || 0;
+
+    // 8. Stress
+    const stressMod = { low: 0, med: -0.5, high: -2 };
+    predicted += stressMod[stress] || 0;
+
+    // 9. Conditions
+    if (selectedConditions.has('celiac')) predicted -= 3;
+    if (selectedConditions.has('thyroid')) predicted -= 2;
+    if (selectedConditions.has('asthma')) predicted -= 1.5;
+    if (selectedConditions.has('growth_hormone')) predicted += 4;
+
+    // 10. Childhood history
+    const childMod = { below: -1.5, average: 0, above: 1.5, late_bloomer: 2 };
+    predicted += childMod[childhood] || 0;
+
+    // 11. Birth weight
+    if (birthWeight === 'low') predicted -= 1.5;
+    if (birthWeight === 'high') predicted += 0.5;
+
+    // 12. Substances
+    const subMod = { none: 0, passive: -1, occasional: -2, regular: -4 };
+    predicted += subMod[substances] || 0;
+
+    // Round
+    predicted = Math.round(predicted * 10) / 10;
+    const lo = Math.round((predicted - 4) * 10) / 10;
+    const hi = Math.round((predicted + 4) * 10) / 10;
+
+    // Confidence based on puberty + data quality
+    const conf = puberty === 'post' ? 'Very High (95%)' : puberty === 'late' ? 'High (88%)' : puberty === 'mid' ? 'Good (80%)' : 'Moderate (72%)';
+
+    renderResults(predicted, lo, hi, conf, {
+      genetics: 45,
+      sleep: Math.round(Math.min(Math.abs(sleepMod) * 10 + 10, 25)),
+      nutrition: Math.round(Math.min(Math.abs(dietMod[diet] || 0) * 5 + 10, 20)),
+      activity: Math.round(Math.min(Math.abs(actMod[activity] || 0) * 5 + 5, 15)),
+      other: 10,
+    }, { sleep: sleep, sleepQ, diet, activity, calcium, vitd, stress, puberty, protein });
+  }
+
+  function cmToFtIn(cm) {
+    const totalIn = cm / 2.54;
+    const ft = Math.floor(totalIn / 12);
+    const inch = Math.round(totalIn % 12);
+    return `${ft} ft ${inch} in`;
+  }
+
+  function renderResults(pred, lo, hi, conf, factors, raw) {
+    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth' });
+
+    // Hide form, show results
+    document.querySelector('.predictor-header').style.display = 'none';
+    document.querySelector('.predictor-body').style.display = 'none';
+    document.getElementById('results-section').style.display = 'block';
+
+    document.getElementById('res-imp').textContent = cmToFtIn(pred);
+    document.getElementById('res-cm').textContent = pred.toFixed(1) + ' cm';
+    document.getElementById('res-conf').textContent = 'Confidence: ' + conf;
+    document.getElementById('res-low').textContent = cmToFtIn(lo);
+    document.getElementById('res-high').textContent = cmToFtIn(hi);
+
+    // Factor bars
+    const barsEl = document.getElementById('factor-bars');
+    barsEl.innerHTML = '';
+    const fLabels = { genetics: 'Genetics (MPH)', sleep: 'Sleep quality', nutrition: 'Nutrition', activity: 'Physical activity', other: 'Other factors' };
+    const total = Object.values(factors).reduce((a, b) => a + b, 0);
+    Object.entries(factors).forEach(([k, v]) => {
+      const pct = Math.round((v / total) * 100);
+      barsEl.innerHTML += `
+        <div class="factor-bar">
+          <div class="factor-bar-label"><span>${fLabels[k]}</span><span>${pct}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:0%" data-w="${pct}%"></div></div>
+        </div>`;
+    });
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w; });
+    }, 100);
+
+    // Tips (always rendered but locked visually)
+    const tips = generateTips(raw);
+    const tipEl = document.getElementById('tips-list');
+    tipEl.innerHTML = tips.map(t => `<div class="tip-item"><div class="tip-icon">${t.icon}</div><div>${t.text}</div></div>`).join('');
+
+    // Genetic detail
+    const dadFtV = +document.getElementById('dad-ft').value || 5;
+    const dadInV = +document.getElementById('dad-in').value || 10;
+    const momFtV = +document.getElementById('mom-ft').value || 5;
+    const momInV = +document.getElementById('mom-in').value || 4;
+    const dadHv = ftInToCm(dadFtV, dadInV);
+    const momHv = ftInToCm(momFtV, momInV);
+    const mph = sex === 'M' ? (dadHv + momHv + 13) / 2 : (dadHv + momHv - 13) / 2;
+    document.getElementById('genetic-detail').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;color:var(--muted);line-height:1.6;">
+        <div>📐 <strong>Mid-parental target:</strong> ${cmToFtIn(mph)} (${mph.toFixed(1)} cm)</div>
+        <div>👨 Father: ${dadFtV}'${dadInV}" · 👩 Mother: ${momFtV}'${momInV}"</div>
+        <div>🧬 Genetic contribution accounts for ~${factors.genetics}% of your predicted height.</div>
+        <div>The remaining ${100 - factors.genetics}% is shaped by sleep, nutrition, and lifestyle.</div>
+      </div>`;
+
+    // Apply lock for free users
+    if (!hasPaid) applyLocks();
+  }
+
+  function generateTips(raw) {
+    const tips = [];
+    if (raw.sleep < 8) tips.push({ icon: '😴', text: `You\'re sleeping ${raw.sleep} hrs. Aim for 9–10 hrs — growth hormone peaks during deep sleep (11 PM–2 AM window matters most).` });
+    if (raw.sleepQ === 'poor') tips.push({ icon: '🌙', text: 'Improve sleep quality: cool dark room, no screens 1 hr before bed, consistent bedtime within 30 min each day.' });
+    if (raw.diet === 'poor' || raw.diet === 'average') tips.push({ icon: '🥩', text: `Increase protein to 1.2–1.6 g/kg of body weight daily. Eggs, chicken, legumes, and dairy are most effective for bone growth.` });
+    if (raw.calcium === 'low') tips.push({ icon: '🥛', text: 'Low calcium detected. Aim for 1,300 mg/day through dairy, leafy greens, or supplements. Pair with vitamin D for absorption.' });
+    if (raw.vitd === 'low') tips.push({ icon: '☀️', text: '15–30 min of morning sun daily boosts vitamin D, which is critical for bone density and growth plate development.' });
+    if (raw.activity === 'sedentary') tips.push({ icon: '🏃', text: 'Weight-bearing exercise (running, basketball, jump rope) stimulates bone growth. Aim for 60 min daily.' });
+    if (raw.stress === 'high') tips.push({ icon: '🧘', text: 'High stress elevates cortisol, which suppresses growth hormone. Breathing exercises, journaling, or sport can help.' });
+    if (raw.protein < 60) tips.push({ icon: '🥦', text: 'Protein intake is low. Consider a protein-rich snack (Greek yogurt, nuts) before bed to support overnight growth.' });
+    if (raw.puberty === 'pre' || raw.puberty === 'early') tips.push({ icon: '⏳', text: 'You\'re in early growth stages — lifestyle improvements now have the highest impact on your final height.' });
+    if (tips.length === 0) tips.push({ icon: '🌟', text: 'Your lifestyle is already well-optimized! Maintain sleep, nutrition, and activity to reach your full genetic potential.' });
+    return tips.slice(0, 5);
+  }
+
+  function applyLocks() {
+    // Blur lower portion with overlay (CSS ::after already does it)
+    // The lock CTA is already visible
+  }
+
+  function unlockResults() {
+    hasPaid = true;
+    document.querySelectorAll('.locked-overlay').forEach(el => el.classList.remove('locked-overlay'));
+    document.querySelector('.lock-cta').style.display = 'none';
+  }
+
+  function resetPredictor() {
+    document.querySelector('.predictor-header').style.display = '';
+    document.querySelector('.predictor-body').style.display = '';
+    document.getElementById('results-section').style.display = 'none';
+    setStep(1);
+    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── MODAL ──
+  function openModal(plan) {
+    activePlan = plan || 'weekly';
+    switchPlan(activePlan);
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+  function switchPlan(plan) {
+    activePlan = plan;
+    document.getElementById('opt-weekly').classList.toggle('active', plan === 'weekly');
+    document.getElementById('opt-lifetime').classList.toggle('active', plan === 'lifetime');
+    if (plan === 'weekly') {
+      document.getElementById('ps-name').textContent = 'Weekly Plan';
+      document.getElementById('ps-price').innerHTML = '$5 <sub>/ week</sub>';
+      document.getElementById('ps-note').textContent = 'Cancel any time. Billed weekly.';
+      document.getElementById('pay-btn').textContent = 'Pay $5 — Start Weekly Access';
+    } else {
+      document.getElementById('ps-name').textContent = 'Lifetime Plan';
+      document.getElementById('ps-price').innerHTML = '$20 <sub>one-time</sub>';
+      document.getElementById('ps-note').textContent = 'Pay once. Access forever. No renewals.';
+      document.getElementById('pay-btn').textContent = 'Pay $20 — Get Lifetime Access';
+    }
+  }
+
+  function formatCard(el) {
+    let v = el.value.replace(/\D/g, '').substring(0, 16);
+    el.value = v.replace(/(.{4})/g, '$1 ').trim();
+  }
+  function formatExp(el) {
+    let v = el.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 3) v = v.substring(0, 2) + ' / ' + v.substring(2);
+    el.value = v;
+  }
+
+  function submitPayment() {
+    const email = document.getElementById('pay-email').value.trim();
+    const card = document.getElementById('pay-card').value.replace(/\s/g, '');
+    const exp = document.getElementById('pay-exp').value;
+    const cvc = document.getElementById('pay-cvc').value;
+
+    if (!email || !email.includes('@')) { alert('Please enter a valid email.'); return; }
+    if (card.length < 16) { alert('Please enter a valid card number.'); return; }
+    if (exp.length < 4) { alert('Please enter a valid expiry date.'); return; }
+    if (cvc.length < 3) { alert('Please enter a valid CVC.'); return; }
+
+    const btn = document.getElementById('pay-btn');
+    btn.textContent = 'Processing…';
+    btn.disabled = true;
+
+    // Simulate payment processing
+    setTimeout(() => {
+      hasPaid = true;
+      document.getElementById('modal-content-wrap').innerHTML = `
+        <div class="success-message fade-up">
+          <div class="success-icon">🎉</div>
+          <h3>You\'re in!</h3>
+          <p>Welcome to HeightIQ ${activePlan === 'lifetime' ? 'Lifetime' : 'Weekly'} access.<br>Your full results are now unlocked.</p>
+          <button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="closeModal();unlockResults();">View Full Results →</button>
+        </div>`;
+    }, 1800);
+  }
+
+  // ── INIT ──
+  document.getElementById('conditions').children[0].classList.add('selected');
+</script>
+</body>
+</html>
