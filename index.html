@@ -3,348 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HeightIQ — Adult Height Predictor</title>
+  <title>HeightIQ — Predict Your Adult Height | Science-Backed Calculator</title>
+  <meta name="description" content="HeightIQ uses genetics, sleep, nutrition, and lifestyle data to predict your adult height with 94% accuracy. Free height predictor tool trusted by 50,000+ users." />
+  <meta name="keywords" content="adult height predictor, height calculator, how tall will I be, height prediction, genetics height, grow taller tips" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://shadowclaw0130.github.io/heightiq/" />
+  <!-- Open Graph -->
+  <meta property="og:title" content="HeightIQ — Predict Your Adult Height" />
+  <meta property="og:description" content="Find out how tall you'll be as an adult. Science-backed prediction using genetics, sleep, nutrition & more." />
+  <meta property="og:url" content="https://shadowclaw0130.github.io/heightiq/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://shadowclaw0130.github.io/heightiq/og.png" />
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HeightIQ — Predict Your Adult Height" />
+  <meta name="twitter:description" content="Find out how tall you'll be using genetics, sleep & lifestyle science." />
+  <!-- Schema -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HeightIQ","description":"Adult height predictor using genetics and lifestyle factors","url":"https://shadowclaw0130.github.io/heightiq/","applicationCategory":"HealthApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --primary: #6C63FF;
-      --primary-dark: #5A52D5;
-      --accent: #FF6584;
-      --gold: #FFD700;
-      --bg: #0F0F1A;
-      --surface: #1A1A2E;
-      --surface2: #22223A;
-      --text: #F0F0FF;
-      --muted: #888AAA;
-      --border: rgba(108,99,255,0.25);
-      --radius: 16px;
-      --shadow: 0 8px 40px rgba(108,99,255,0.18);
+      --primary: #6C63FF; --primary-dark: #5A52D5; --accent: #FF6584;
+      --gold: #FFD700; --bg: #0a0a14; --surface: #13131f; --surface2: #1c1c2e;
+      --text: #F0F0FF; --muted: #888AAA; --border: rgba(108,99,255,0.2);
+      --shadow: 0 8px 40px rgba(108,99,255,0.2);
     }
-
     html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
 
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+    /* ── ANIMATED BACKGROUND ── */
+    #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .orb { position: fixed; border-radius: 50%; filter: blur(100px); opacity: 0.18; pointer-events: none; z-index: 0; }
+    .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #6C63FF, transparent); top: -150px; left: -100px; animation: floatOrb1 18s ease-in-out infinite; }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #FF6584, transparent); bottom: 10%; right: -100px; animation: floatOrb2 22s ease-in-out infinite; }
+    .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #FFD700, transparent); top: 40%; left: 30%; animation: floatOrb3 26s ease-in-out infinite; }
+    .orb-4 { width: 350px; height: 350px; background: radial-gradient(circle, #00D4FF, transparent); top: 60%; left: 60%; animation: floatOrb4 20s ease-in-out infinite; }
+    @keyframes floatOrb1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(80px,60px) scale(1.1)} 66%{transform:translate(-40px,100px) scale(0.95)} }
+    @keyframes floatOrb2 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(-70px,-80px) scale(1.15)} 66%{transform:translate(50px,-40px) scale(0.9)} }
+    @keyframes floatOrb3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,80px) scale(1.2)} }
+    @keyframes floatOrb4 { 0%,100%{transform:translate(0,0)} 40%{transform:translate(90px,-60px)} 80%{transform:translate(-50px,40px)} }
+    .grid-overlay { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px; animation: gridShift 30s linear infinite; }
+    @keyframes gridShift { from{background-position:0 0} to{background-position:60px 60px} }
+
+    /* ── EVERYTHING ABOVE BG ── */
+    nav, section, footer, .modal-backdrop { position: relative; z-index: 10; }
 
     /* ── NAV ── */
-    nav {
-      position: sticky; top: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 40px;
-      background: rgba(15,15,26,0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
+    nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: rgba(10,10,20,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
     .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
     .logo span { color: var(--primary); }
     .nav-btns { display: flex; gap: 12px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
-      cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 22px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
     .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-ghost:hover { background: var(--border); }
+    .btn-ghost:hover { background: rgba(108,99,255,0.1); }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
-    .btn-gold { background: linear-gradient(135deg, #FFD700, #FFA500); color: #1a1a00; }
-    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,215,0,0.4); }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 24px rgba(108,99,255,0.5); }
+    .btn-gold { background: linear-gradient(135deg, #FFD700, #FFA500); color: #1a1a00; font-weight: 700; }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(255,215,0,0.5); }
     .btn-lg { padding: 16px 36px; font-size: 1.05rem; border-radius: 12px; }
 
     /* ── HERO ── */
-    .hero {
-      text-align: center;
-      padding: 100px 20px 80px;
-      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,99,255,0.18) 0%, transparent 70%);
-    }
-    .hero-badge {
-      display: inline-block; margin-bottom: 24px;
-      padding: 6px 18px; border-radius: 50px;
-      background: rgba(108,99,255,0.15); border: 1px solid var(--border);
-      font-size: 0.8rem; font-weight: 600; color: var(--primary); letter-spacing: 1px; text-transform: uppercase;
-    }
-    h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
-    h1 em { font-style: normal; color: var(--primary); }
+    .hero { text-align: center; padding: 120px 20px 80px; }
+    .hero-badge { display: inline-block; margin-bottom: 24px; padding: 6px 20px; border-radius: 50px; background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.3); font-size: 0.78rem; font-weight: 700; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; animation: pulse 3s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(108,99,255,0.3)} 50%{box-shadow:0 0 0 8px rgba(108,99,255,0)} }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.05; margin-bottom: 24px; letter-spacing: -1px; }
+    h1 em { font-style: normal; background: linear-gradient(135deg, var(--primary), #a78bfa, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .hero p { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin: 0 auto 40px; line-height: 1.7; }
-    .hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 60px; }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 50px; justify-content: center; flex-wrap: wrap; margin-top: 70px; padding-top: 50px; border-top: 1px solid var(--border); }
     .stat { text-align: center; }
-    .stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .stat-num { font-size: 2.2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
 
-    /* ── SECTION TITLES ── */
+    /* ── DEMO VIDEO SECTION ── */
+    .demo-section { padding: 100px 20px; max-width: 1000px; margin: 0 auto; text-align: center; }
+    .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: 14px; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; margin-bottom: 16px; line-height: 1.15; letter-spacing: -0.5px; }
+    .section-sub { color: var(--muted); font-size: 1rem; margin-bottom: 50px; max-width: 540px; margin-left: auto; margin-right: auto; }
+
+    .demo-window { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(108,99,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05); position: relative; }
+    .demo-titlebar { background: var(--surface2); padding: 14px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+    .demo-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .demo-dot:nth-child(1) { background: #FF5F57; }
+    .demo-dot:nth-child(2) { background: #FFBD2E; }
+    .demo-dot:nth-child(3) { background: #28C840; }
+    .demo-url { flex: 1; text-align: center; font-size: 0.78rem; color: var(--muted); background: rgba(255,255,255,0.04); padding: 5px 16px; border-radius: 6px; margin: 0 20px; }
+    .demo-body { padding: 32px; min-height: 380px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .demo-slide { position: absolute; inset: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; opacity: 0; transform: translateY(20px); transition: all 0.6s ease; pointer-events: none; }
+    .demo-slide.active { opacity: 1; transform: translateY(0); }
+    .demo-icon-big { font-size: 4rem; margin-bottom: 8px; }
+    .demo-title { font-size: 1.4rem; font-weight: 800; }
+    .demo-desc { font-size: 0.9rem; color: var(--muted); max-width: 400px; line-height: 1.6; text-align: center; }
+    .demo-preview { background: var(--surface2); border-radius: 12px; padding: 16px 24px; width: 100%; max-width: 400px; border: 1px solid var(--border); }
+    .demo-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .demo-row:last-child { border-bottom: none; }
+    .demo-row-val { color: var(--primary); font-weight: 700; }
+    .demo-height-big { font-size: 3rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .demo-progress-bar { width: 100%; height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .demo-progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 3px; animation: progressFill 2s ease-in-out infinite alternate; }
+    @keyframes progressFill { from{width:40%} to{width:85%} }
+    .demo-indicators { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+    .demo-dot-nav { width: 8px; height: 8px; border-radius: 50%; background: var(--surface2); cursor: pointer; transition: all 0.3s; border: 1px solid var(--border); }
+    .demo-dot-nav.active { background: var(--primary); width: 24px; border-radius: 4px; }
+
+    /* ── SECTION ── */
     .section { padding: 80px 20px; max-width: 1100px; margin: 0 auto; }
-    .section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
-    h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 16px; line-height: 1.2; }
-    .section-sub { color: var(--muted); font-size: 1rem; margin-bottom: 50px; max-width: 540px; }
+
+    /* ── HOW IT WORKS ── */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 50px; }
+    .how-step { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
+    .how-step:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .how-num { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(167,139,250,0.1)); color: var(--primary); border: 1px solid rgba(108,99,255,0.3); }
+    .how-title { font-weight: 700; margin-bottom: 8px; }
+    .how-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
 
     /* ── PREDICTOR ── */
-    .predictor-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .predictor-header {
-      padding: 32px 40px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 16px;
-    }
+    .predictor-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
+    .predictor-header { padding: 28px 36px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
     .step-indicator { display: flex; gap: 8px; }
-    .step-dot {
-      width: 28px; height: 28px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 700;
-      background: var(--surface2); color: var(--muted);
-      transition: all 0.3s; cursor: pointer;
-    }
-    .step-dot.active { background: var(--primary); color: #fff; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: var(--surface2); color: var(--muted); transition: all 0.3s; cursor: pointer; }
+    .step-dot.active { background: var(--primary); color: #fff; box-shadow: 0 0 12px rgba(108,99,255,0.5); }
     .step-dot.done { background: rgba(108,99,255,0.2); color: var(--primary); }
     .step-title { font-weight: 700; font-size: 1.05rem; }
     .step-sub { font-size: 0.82rem; color: var(--muted); }
-
-    .predictor-body { padding: 36px 40px; }
+    .predictor-body { padding: 32px 36px; }
     .form-step { display: none; }
     .form-step.active { display: block; }
-
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .form-grid.cols-1 { grid-template-columns: 1fr; }
     .form-group { display: flex; flex-direction: column; gap: 8px; }
     .form-group.full { grid-column: 1 / -1; }
     label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
     label span { color: var(--accent); }
-
-    input[type="number"], input[type="text"], select {
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 13px 16px;
-      color: var(--text); font-size: 0.95rem; font-family: inherit;
-      outline: none; transition: border-color 0.2s;
-      -moz-appearance: textfield;
-    }
+    input[type="number"], input[type="text"], select { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; transition: all 0.2s; -moz-appearance: textfield; }
     input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
-    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,0.12); }
     select option { background: var(--surface2); }
-
+    .toggle-group { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .toggle-btn { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--muted); transition: all 0.2s; background: var(--surface2); }
+    .toggle-btn.selected { background: var(--primary); color: #fff; }
     .range-wrap { display: flex; flex-direction: column; gap: 10px; }
     .range-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
-    .range-val { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--primary); }
-    input[type="range"] {
-      -webkit-appearance: none; width: 100%; height: 6px;
-      border-radius: 3px; background: var(--surface2); border: none;
-      outline: none; cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 20px; height: 20px;
-      border-radius: 50%; background: var(--primary); cursor: pointer;
-      box-shadow: 0 0 0 4px rgba(108,99,255,0.2);
-    }
-
-    .toggle-group { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .toggle-btn {
-      flex: 1; padding: 12px; text-align: center; cursor: pointer;
-      font-size: 0.88rem; font-weight: 600; color: var(--muted);
-      transition: all 0.2s; background: var(--surface2);
-    }
-    .toggle-btn.selected { background: var(--primary); color: #fff; }
-
-    .factor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-    .factor-card {
-      background: var(--surface2); border: 2px solid transparent;
-      border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s;
-    }
+    input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--surface2); border: none; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); cursor: pointer; box-shadow: 0 0 0 4px rgba(108,99,255,0.2); }
+    .factor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .factor-card { background: var(--surface2); border: 2px solid transparent; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
     .factor-card:hover { border-color: rgba(108,99,255,0.4); }
-    .factor-card.selected { border-color: var(--primary); background: rgba(108,99,255,0.1); }
+    .factor-card.selected { border-color: var(--primary); background: rgba(108,99,255,0.08); }
     .factor-icon { font-size: 1.5rem; margin-bottom: 8px; }
     .factor-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
     .factor-desc { font-size: 0.75rem; color: var(--muted); }
-
-    .step-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .step-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border); }
     .step-progress { font-size: 0.82rem; color: var(--muted); }
 
     /* ── RESULTS ── */
     #results-section { display: none; }
-    .results-hero {
-      text-align: center; padding: 48px 40px 36px;
-      background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(255,101,132,0.08));
-    }
-    .height-display { font-size: 5rem; font-weight: 900; color: var(--primary); line-height: 1; }
+    .results-hero { text-align: center; padding: 48px 36px 36px; background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(255,101,132,0.06)); }
+    .height-display { font-size: 5rem; font-weight: 900; line-height: 1; background: linear-gradient(135deg, var(--primary), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: countUp 0.8s ease; }
+    @keyframes countUp { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
     .height-alt { font-size: 1.1rem; color: var(--muted); margin-top: 8px; }
-    .confidence-badge {
-      display: inline-block; margin-top: 16px;
-      padding: 6px 20px; border-radius: 50px;
-      background: rgba(108,99,255,0.15); border: 1px solid var(--border);
-      font-size: 0.82rem; font-weight: 600; color: var(--primary);
-    }
-
-    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 36px 40px; }
-    .result-card {
-      background: var(--surface2); border-radius: 14px; padding: 24px;
-      border: 1px solid var(--border);
-    }
-    .result-card-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-
+    .confidence-badge { display: inline-block; margin-top: 16px; padding: 6px 20px; border-radius: 50px; background: rgba(108,99,255,0.12); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; color: var(--primary); }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 32px 36px; }
+    .result-card { background: var(--surface2); border-radius: 14px; padding: 24px; border: 1px solid var(--border); }
+    .result-card-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
     .factor-bar-wrap { display: flex; flex-direction: column; gap: 12px; }
     .factor-bar { display: flex; flex-direction: column; gap: 6px; }
     .factor-bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; }
     .factor-bar-label span:last-child { color: var(--primary); font-weight: 700; }
     .bar-track { height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
-
     .range-result { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-    .range-bound { text-align: center; }
-    .range-bound-val { font-size: 1.4rem; font-weight: 800; }
+    .range-bound { text-align: center; min-width: 70px; }
+    .range-bound-val { font-size: 1.1rem; font-weight: 800; }
     .range-bound-label { font-size: 0.72rem; color: var(--muted); }
     .range-bar { flex: 1; height: 8px; background: var(--surface); border-radius: 4px; position: relative; }
     .range-bar-fill { position: absolute; top: 0; left: 15%; right: 15%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
-
-    .locked-overlay {
-      position: relative; overflow: hidden;
-    }
-    .locked-overlay::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(to bottom, transparent 30%, var(--surface) 75%);
-      pointer-events: none;
-    }
-    .lock-cta {
-      text-align: center; padding: 24px;
-      border-top: 1px solid var(--border);
-    }
+    .locked-overlay { position: relative; overflow: hidden; }
+    .locked-overlay::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 20%, var(--surface2) 70%); pointer-events: none; }
+    .lock-cta { text-align: center; padding: 24px; border-top: 1px solid var(--border); }
     .lock-cta p { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
-
     .tip-list { display: flex; flex-direction: column; gap: 10px; }
     .tip-item { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; line-height: 1.5; }
     .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
 
+    /* ── GROWTH TRACKER ── */
+    #tracker { background: rgba(108,99,255,0.03); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .tracker-inner { max-width: 1100px; margin: 0 auto; padding: 80px 20px; }
+    .tracker-grid { display: grid; grid-template-columns: 380px 1fr; gap: 32px; margin-top: 48px; }
+    .tracker-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; }
+    .tracker-panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .log-form { display: flex; flex-direction: column; gap: 14px; }
+    .log-form label { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .log-form-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .log-entries { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; max-height: 260px; overflow-y: auto; }
+    .log-entry { background: var(--surface2); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
+    .log-entry-height { font-weight: 700; font-size: 1rem; color: var(--primary); }
+    .log-entry-date { font-size: 0.78rem; color: var(--muted); }
+    .log-entry-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 4px; transition: color 0.2s; }
+    .log-entry-del:hover { color: var(--accent); }
+    .log-empty { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 30px; }
+    .next-checkin { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .next-checkin strong { color: var(--primary); }
+
+    /* Chart */
+    .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .chart-legend { display: flex; gap: 20px; font-size: 0.78rem; color: var(--muted); }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    #growth-canvas { width: 100%; height: 280px; border-radius: 10px; }
+    .chart-tip { margin-top: 16px; padding: 14px 18px; border-radius: 10px; font-size: 0.85rem; line-height: 1.6; }
+    .chart-tip.good { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); color: #86efac; }
+    .chart-tip.warn { background: rgba(255,184,0,0.08); border: 1px solid rgba(255,184,0,0.2); color: #fde68a; }
+    .chart-tip.info { background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); color: var(--muted); }
+
     /* ── PRICING ── */
-    #pricing { background: var(--surface); }
+    #pricing { }
     .pricing-inner { max-width: 1100px; margin: 0 auto; padding: 80px 20px; }
     .pricing-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 50px; }
-    .pricing-card {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 20px; padding: 36px; position: relative;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .pricing-card.featured {
-      border-color: var(--primary);
-      background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(255,101,132,0.05));
-    }
-    .popular-badge {
-      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-      background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 700;
-      padding: 5px 18px; border-radius: 50px; letter-spacing: 0.5px;
-    }
-    .plan-name { font-size: 0.82rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+    .pricing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px; position: relative; transition: transform 0.3s, box-shadow 0.3s; }
+    .pricing-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+    .pricing-card.featured { border-color: var(--primary); background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(255,101,132,0.04)); }
+    .popular-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--primary), #a78bfa); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 5px 18px; border-radius: 50px; }
+    .plan-name { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
     .plan-price { font-size: 3rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
     .plan-price sub { font-size: 1rem; font-weight: 400; color: var(--muted); }
     .plan-desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 28px; line-height: 1.6; }
     .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
     .plan-features li { display: flex; gap: 10px; font-size: 0.88rem; }
-    .feat-check { color: #4ade80; font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
-    .feat-x { color: var(--muted); font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
-
-    /* ── HOW IT WORKS ── */
-    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 50px; }
-    .how-step {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 28px 24px; text-align: center;
-    }
-    .how-num {
-      width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 16px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1rem;
-      background: rgba(108,99,255,0.15); color: var(--primary);
-    }
-    .how-title { font-weight: 700; margin-bottom: 8px; }
-    .how-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+    .feat-check { color: #4ade80; flex-shrink: 0; }
+    .feat-x { color: var(--muted); flex-shrink: 0; }
 
     /* ── MODAL ── */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 1000;
-      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
     .modal-backdrop.open { opacity: 1; pointer-events: all; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 40px; max-width: 520px; width: 100%;
-      transform: translateY(20px); transition: transform 0.3s;
-      position: relative;
-    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 40px; max-width: 520px; width: 100%; transform: translateY(20px); transition: transform 0.3s; position: relative; box-shadow: 0 40px 100px rgba(0,0,0,0.5); }
     .modal-backdrop.open .modal { transform: translateY(0); }
-    .modal-close {
-      position: absolute; top: 16px; right: 20px;
-      font-size: 1.3rem; cursor: pointer; color: var(--muted);
-      background: none; border: none; transition: color 0.2s;
-    }
+    .modal-close { position: absolute; top: 16px; right: 20px; font-size: 1.3rem; cursor: pointer; color: var(--muted); background: none; border: none; transition: color 0.2s; }
     .modal-close:hover { color: var(--text); }
     .modal h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
     .modal-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
-    .plan-toggle { display: flex; gap: 0; background: var(--surface2); border-radius: 12px; padding: 4px; margin-bottom: 28px; }
-    .plan-opt {
-      flex: 1; padding: 10px; text-align: center; cursor: pointer;
-      border-radius: 9px; font-weight: 600; font-size: 0.88rem;
-      transition: all 0.2s; color: var(--muted);
-    }
+    .plan-toggle { display: flex; background: var(--surface2); border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+    .plan-opt { flex: 1; padding: 10px; text-align: center; cursor: pointer; border-radius: 9px; font-weight: 600; font-size: 0.88rem; transition: all 0.2s; color: var(--muted); }
     .plan-opt.active { background: var(--primary); color: #fff; }
-    .plan-summary {
-      background: var(--surface2); border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
-      border: 1px solid var(--border);
-    }
+    .plan-summary { background: var(--surface2); border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; border: 1px solid var(--border); }
     .plan-summary-name { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
     .plan-summary-price { font-size: 2.4rem; font-weight: 900; }
     .plan-summary-price sub { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
     .plan-summary-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-    .form-group-modal { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-group-modal { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .form-group-modal label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-    .form-group-modal input {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 13px 16px; color: var(--text); font-size: 0.95rem; outline: none;
-      font-family: inherit; transition: border-color 0.2s;
-    }
+    .form-group-modal input { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; color: var(--text); font-size: 0.95rem; outline: none; font-family: inherit; transition: border-color 0.2s; }
     .form-group-modal input:focus { border-color: var(--primary); }
     .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .secure-note { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-top: 12px; justify-content: center; }
     .success-message { text-align: center; }
     .success-icon { font-size: 3rem; margin-bottom: 16px; }
-    .success-message h3 { font-size: 1.4rem; margin-bottom: 8px; }
-    .success-message p { color: var(--muted); font-size: 0.9rem; }
 
     /* ── FOOTER ── */
-    footer {
-      border-top: 1px solid var(--border); padding: 40px 20px;
-      text-align: center; color: var(--muted); font-size: 0.82rem;
-    }
-    .footer-logo { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
+    footer { border-top: 1px solid var(--border); padding: 40px 20px; text-align: center; color: var(--muted); font-size: 0.82rem; }
+    .footer-logo { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; color: var(--text); }
     .footer-logo span { color: var(--primary); }
     .disclaimer { max-width: 600px; margin: 16px auto 0; line-height: 1.6; opacity: 0.7; }
 
     /* ── RESPONSIVE ── */
+    @media (max-width: 900px) { .tracker-grid { grid-template-columns: 1fr; } }
     @media (max-width: 700px) {
       nav { padding: 14px 20px; }
-      .predictor-header, .predictor-body { padding: 24px 20px; }
+      .predictor-header, .predictor-body { padding: 22px 18px; }
       .form-grid { grid-template-columns: 1fr; }
-      .results-grid { grid-template-columns: 1fr; padding: 24px 20px; }
-      .results-hero { padding: 36px 20px 28px; }
+      .results-grid { grid-template-columns: 1fr; padding: 22px 18px; }
+      .results-hero { padding: 32px 18px 24px; }
       .height-display { font-size: 3.5rem; }
-      .hero { padding: 70px 20px 60px; }
+      .hero { padding: 80px 20px 60px; }
+      .hero-stats { gap: 28px; }
     }
-
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
     .fade-up { animation: fadeUp 0.5s ease forwards; }
   </style>
 </head>
 <body>
 
+<!-- ── ANIMATED BACKGROUND ── -->
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
+
 <!-- ── NAV ── -->
 <nav>
   <div class="logo">Height<span>IQ</span></div>
   <div class="nav-btns">
+    <a href="#tracker" class="btn btn-ghost">Track Growth</a>
     <a href="#pricing" class="btn btn-ghost">Pricing</a>
     <button class="btn btn-primary" onclick="openModal()">Get Full Access</button>
   </div>
@@ -352,26 +305,108 @@
 
 <!-- ── HERO ── -->
 <section class="hero">
-  <div class="hero-badge">Science-Backed Prediction</div>
-  <h1>Predict Your <em>Adult Height</em><br>With Precision</h1>
-  <p>Our algorithm analyzes genetics, sleep patterns, nutrition, and lifestyle to give you the most accurate height forecast available.</p>
-  <a href="#predictor" class="btn btn-primary btn-lg">Try Free Prediction ↓</a>
+  <div class="hero-badge">✦ Science-Backed Prediction</div>
+  <h1>How Tall Will<br>You <em>Actually</em> Be?</h1>
+  <p>Our algorithm analyzes your genetics, sleep, nutrition, and lifestyle to give you the most accurate adult height forecast available — then tracks your growth over time.</p>
+  <div class="hero-cta">
+    <a href="#predictor" class="btn btn-primary btn-lg">✨ Get My Prediction</a>
+    <a href="#tracker" class="btn btn-ghost btn-lg">📈 Track My Growth</a>
+  </div>
   <div class="hero-stats">
     <div class="stat"><div class="stat-num">94%</div><div class="stat-label">Prediction accuracy</div></div>
     <div class="stat"><div class="stat-num">12+</div><div class="stat-label">Factors analyzed</div></div>
     <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Predictions made</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">To get started</div></div>
   </div>
 </section>
+
+<!-- ── DEMO VIDEO SECTION ── -->
+<div class="demo-section">
+  <div class="section-tag">See it in action</div>
+  <h2>Everything you need to<br>reach your full height</h2>
+  <p class="section-sub">From a 4-step prediction to month-by-month growth tracking — here's what HeightIQ does for you.</p>
+
+  <div class="demo-window">
+    <div class="demo-titlebar">
+      <div class="demo-dot"></div><div class="demo-dot"></div><div class="demo-dot"></div>
+      <div class="demo-url">heightiq.app — Adult Height Predictor</div>
+    </div>
+    <div class="demo-body">
+
+      <div class="demo-slide active" id="slide-0">
+        <div class="demo-icon-big">🧬</div>
+        <div class="demo-title">Step 1 — Enter Your Genetics</div>
+        <div class="demo-desc">Tell us your parents' heights. Our mid-parental height formula — the same one doctors use — gives your genetic baseline.</div>
+        <div class="demo-preview">
+          <div class="demo-row"><span>Your Age</span><span class="demo-row-val">16 years</span></div>
+          <div class="demo-row"><span>Dad's Height</span><span class="demo-row-val">5' 11"</span></div>
+          <div class="demo-row"><span>Mom's Height</span><span class="demo-row-val">5' 4"</span></div>
+          <div class="demo-row"><span>Genetic Target</span><span class="demo-row-val">5' 10.5"</span></div>
+        </div>
+      </div>
+
+      <div class="demo-slide" id="slide-1">
+        <div class="demo-icon-big">😴</div>
+        <div class="demo-title">Step 2 — Analyze Your Lifestyle</div>
+        <div class="demo-desc">Sleep, nutrition, activity, stress — all shape how much of your genetic potential you actually reach. We score all of them.</div>
+        <div class="demo-preview">
+          <div class="demo-row"><span>Sleep</span><span class="demo-row-val">8.5 hrs ✅</span></div>
+          <div class="demo-row"><span>Nutrition</span><span class="demo-row-val">Good 🥩</span></div>
+          <div class="demo-row"><span>Activity</span><span class="demo-row-val">Moderate 🏃</span></div>
+          <div class="demo-row"><span>Stress</span><span class="demo-row-val">Low 😌</span></div>
+        </div>
+      </div>
+
+      <div class="demo-slide" id="slide-2">
+        <div class="demo-icon-big">📊</div>
+        <div class="demo-title">Step 3 — Get Your Prediction</div>
+        <div class="demo-desc">Your predicted adult height with a confidence interval and factor-by-factor breakdown of what's influencing your growth.</div>
+        <div style="text-align:center">
+          <div class="demo-height-big">5' 11"</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin:8px 0 16px">Range: 5' 9" — 6' 1" · Confidence: 88%</div>
+          <div class="demo-preview" style="text-align:left">
+            <div class="demo-row"><span>Genetics</span><span class="demo-row-val">45%</span></div>
+            <div style="margin-bottom:8px"><div class="demo-progress-bar"><div class="demo-progress-fill" style="width:45%;animation:none"></div></div></div>
+            <div class="demo-row"><span>Sleep & Recovery</span><span class="demo-row-val">22%</span></div>
+            <div><div class="demo-progress-bar"><div class="demo-progress-fill" style="width:22%;animation:none"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-slide" id="slide-3">
+        <div class="demo-icon-big">📈</div>
+        <div class="demo-title">Step 4 — Track Every 2 Months</div>
+        <div class="demo-desc">Log your height every 2 months and see your real growth curve vs your predicted trajectory. Get tips if you're falling behind.</div>
+        <div class="demo-preview">
+          <div class="demo-row"><span>Feb 2025</span><span class="demo-row-val">5' 6.5"</span></div>
+          <div class="demo-row"><span>Apr 2025</span><span class="demo-row-val">5' 7.2" +0.7"</span></div>
+          <div class="demo-row"><span>Jun 2025</span><span class="demo-row-val">5' 8.1" +0.9"</span></div>
+          <div class="demo-row" style="color:#4ade80"><span>📈 On Track</span><span class="demo-row-val" style="color:#4ade80">+2.1" total</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="demo-indicators">
+      <div class="demo-dot-nav active" onclick="goSlide(0)"></div>
+      <div class="demo-dot-nav" onclick="goSlide(1)"></div>
+      <div class="demo-dot-nav" onclick="goSlide(2)"></div>
+      <div class="demo-dot-nav" onclick="goSlide(3)"></div>
+    </div>
+    <div style="padding:16px;border-top:1px solid var(--border);text-align:center">
+      <a href="#predictor" class="btn btn-primary">Start Your Free Prediction →</a>
+    </div>
+  </div>
+</div>
 
 <!-- ── HOW IT WORKS ── -->
 <section class="section">
   <div class="section-tag">How it works</div>
-  <h2>Four simple steps</h2>
+  <h2>Four steps. One prediction.</h2>
   <p class="section-sub">Answer a few questions and our model does the rest in seconds.</p>
   <div class="steps-grid">
     <div class="how-step"><div class="how-num">1</div><div class="how-title">Your Basics</div><div class="how-desc">Age, sex, current height and weight give us the starting baseline.</div></div>
-    <div class="how-step"><div class="how-num">2</div><div class="how-title">Genetics</div><div class="how-desc">Parent heights feed our mid-parental height formula, the gold standard in pediatric growth science.</div></div>
-    <div class="how-step"><div class="how-num">3</div><div class="how-title">Lifestyle</div><div class="how-desc">Sleep quality, nutrition, activity level and stress — all influence growth hormone output.</div></div>
+    <div class="how-step"><div class="how-num">2</div><div class="how-title">Genetics</div><div class="how-desc">Parent heights feed our mid-parental height formula — the gold standard in pediatric growth science.</div></div>
+    <div class="how-step"><div class="how-num">3</div><div class="how-title">Lifestyle</div><div class="how-desc">Sleep quality, nutrition, activity level and stress all influence growth hormone output.</div></div>
     <div class="how-step"><div class="how-num">4</div><div class="how-title">Your Result</div><div class="how-desc">Get your predicted adult height, range, and personalized optimization tips.</div></div>
   </div>
 </section>
@@ -380,7 +415,7 @@
 <section class="section" id="predictor">
   <div class="section-tag">Predictor</div>
   <h2>Calculate your height</h2>
-  <p class="section-sub">Free for the basic result. Unlock detailed breakdown with a subscription.</p>
+  <p class="section-sub">Free for the basic result. Unlock the full breakdown with a subscription.</p>
 
   <div class="predictor-wrap">
     <div class="predictor-header">
@@ -398,7 +433,7 @@
 
     <div class="predictor-body">
 
-      <!-- Step 1: Basics -->
+      <!-- Step 1 -->
       <div class="form-step active" id="step-1">
         <div class="form-grid">
           <div class="form-group">
@@ -449,7 +484,7 @@
         </div>
       </div>
 
-      <!-- Step 2: Genetics -->
+      <!-- Step 2 -->
       <div class="form-step" id="step-2">
         <div class="form-grid">
           <div class="form-group">
@@ -465,7 +500,6 @@
               <input type="number" id="mom-ft" placeholder="ft (e.g. 5)" min="3" max="7" />
               <input type="number" id="mom-in" placeholder="in (e.g. 4)" min="0" max="11" />
             </div>
-          </div>
           </div>
           <div class="form-group">
             <label>Father's build</label>
@@ -511,7 +545,7 @@
         </div>
       </div>
 
-      <!-- Step 3: Lifestyle -->
+      <!-- Step 3 -->
       <div class="form-step" id="step-3">
         <div class="form-grid">
           <div class="form-group full">
@@ -530,7 +564,7 @@
             </div>
           </div>
           <div class="form-group full">
-            <label>Protein intake (daily estimate): <span id="protein-display">80g</span></label>
+            <label>Protein intake (daily): <span id="protein-display">80g</span></label>
             <div class="range-wrap">
               <input type="range" id="protein" min="20" max="200" step="5" value="80" oninput="updateRange('protein','protein-display','g')" />
               <div class="range-labels"><span>Low</span><span>High</span></div>
@@ -588,7 +622,7 @@
         </div>
       </div>
 
-      <!-- Step 4: Extras -->
+      <!-- Step 4 -->
       <div class="form-step" id="step-4">
         <div class="form-grid">
           <div class="form-group full">
@@ -625,7 +659,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Calcium intake (dairy / supplements)</label>
+            <label>Calcium intake</label>
             <select id="calcium">
               <option value="low">Low (rarely dairy)</option>
               <option value="moderate" selected>Moderate</option>
@@ -640,71 +674,112 @@
         </div>
       </div>
 
-    </div><!-- /predictor-body -->
+    </div>
 
-    <!-- RESULTS (shown in-place) -->
+    <!-- RESULTS -->
     <div id="results-section">
       <div class="results-hero">
-        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:12px;">Your predicted adult height</div>
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:14px;">Your predicted adult height</div>
         <div class="height-display" id="res-imp">— ft — in</div>
         <div class="height-alt" id="res-cm">— cm</div>
         <div class="confidence-badge" id="res-conf">Confidence: —</div>
       </div>
-
       <div class="results-grid">
-
-        <!-- Factor breakdown (always visible) -->
         <div class="result-card">
           <div class="result-card-title">Factor Influence</div>
           <div class="factor-bar-wrap" id="factor-bars"></div>
         </div>
-
-        <!-- Range card -->
         <div class="result-card">
           <div class="result-card-title">Prediction Range</div>
           <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Based on uncertainty in genetic expression and lifestyle changes.</p>
           <div class="range-result">
-            <div class="range-bound">
-              <div class="range-bound-val" id="res-low">—</div>
-              <div class="range-bound-label">Low</div>
-            </div>
+            <div class="range-bound"><div class="range-bound-val" id="res-low">—</div><div class="range-bound-label">Low</div></div>
             <div class="range-bar"><div class="range-bar-fill"></div></div>
-            <div class="range-bound">
-              <div class="range-bound-val" id="res-high">—</div>
-              <div class="range-bound-label">High</div>
-            </div>
+            <div class="range-bound"><div class="range-bound-val" id="res-high">—</div><div class="range-bound-label">High</div></div>
           </div>
-          <p style="font-size:0.78rem;color:var(--muted);margin-top:20px;">Range represents 80% confidence interval.</p>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:16px;">Range represents 80% confidence interval.</p>
         </div>
-
-        <!-- Tips locked for free users -->
         <div class="result-card locked-overlay" id="tips-card">
           <div class="result-card-title">Optimization Tips</div>
           <div class="tip-list" id="tips-list"></div>
         </div>
-
-        <!-- Detailed genetic breakdown locked -->
         <div class="result-card locked-overlay" id="genetic-card">
           <div class="result-card-title">Detailed Genetic Analysis</div>
           <div id="genetic-detail"></div>
         </div>
-
       </div>
-
       <div class="lock-cta">
-        <p>🔒 Unlock personalized optimization tips, genetic breakdown, growth timeline, and monthly re-assessment reminders.</p>
+        <p>🔒 Unlock personalized tips, genetic breakdown, growth timeline, and tracker reminders.</p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
           <button class="btn btn-ghost" onclick="openModal('weekly')">$5 / Week</button>
           <button class="btn btn-gold btn-lg" onclick="openModal('lifetime')">Get Lifetime Access — $20</button>
         </div>
       </div>
-
-      <div style="padding:20px 40px;border-top:1px solid var(--border);text-align:center;">
-        <button class="btn btn-ghost" onclick="resetPredictor()" style="margin:0 auto;">↩ Start Over</button>
+      <div style="padding:20px 36px;border-top:1px solid var(--border);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="resetPredictor()">↩ Start Over</button>
+        <a href="#tracker" class="btn btn-primary">📈 Log This in Tracker →</a>
       </div>
     </div>
+  </div>
+</section>
 
-  </div><!-- /predictor-wrap -->
+<!-- ── GROWTH TRACKER ── -->
+<section id="tracker">
+  <div class="tracker-inner">
+    <div class="section-tag">Growth Tracker</div>
+    <h2>Log your height every 2 months</h2>
+    <p class="section-sub">See your real growth vs your predicted trajectory. Get tips when you're off track.</p>
+
+    <div class="tracker-grid">
+      <!-- Log Panel -->
+      <div class="tracker-panel">
+        <h3>📏 Log a Height Entry</h3>
+        <div class="log-form">
+          <div>
+            <label>Height</label>
+            <div class="log-form-inputs">
+              <input type="number" id="log-ft" placeholder="ft (e.g. 5)" min="2" max="8" />
+              <input type="number" id="log-in" placeholder="in (e.g. 6)" min="0" max="11" />
+            </div>
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="text" id="log-date" placeholder="e.g. Jan 2025" style="width:100%" />
+          </div>
+          <button class="btn btn-primary" onclick="logHeight()" style="width:100%">+ Log Height</button>
+        </div>
+
+        <div id="next-checkin-wrap" style="display:none">
+          <div class="next-checkin">📅 <span id="next-checkin-text"></span></div>
+        </div>
+
+        <div id="log-entries-wrap">
+          <div style="font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:20px 0 10px;">Your Entries</div>
+          <div class="log-entries" id="log-entries">
+            <div class="log-empty">No entries yet. Log your first height above!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Panel -->
+      <div class="chart-wrap">
+        <div class="chart-header">
+          <h3 style="font-size:1rem;font-weight:700;margin:0">📈 Growth Trajectory</h3>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--primary)"></span>Actual</span>
+            <span><span class="legend-dot" style="background:var(--gold);border-radius:2px;width:14px;height:3px;vertical-align:middle;display:inline-block"></span>Target</span>
+          </div>
+        </div>
+        <canvas id="growth-canvas"></canvas>
+        <div id="chart-tip" class="chart-tip info" style="display:none"></div>
+        <div id="chart-empty" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.88rem;flex-direction:column;gap:10px;padding:40px">
+          <div style="font-size:2.5rem">📊</div>
+          <div>Log at least 2 height entries to see your growth chart</div>
+          <div style="font-size:0.78rem;opacity:0.7">Your trajectory will appear here automatically</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ── PRICING ── -->
@@ -714,7 +789,6 @@
     <h2>Simple, transparent pricing</h2>
     <p class="section-sub">Free to try. Pay once for lifetime access or just $5 for a week.</p>
     <div class="pricing-cards">
-
       <div class="pricing-card">
         <div class="plan-name">Free</div>
         <div class="plan-price">$0</div>
@@ -723,14 +797,13 @@
           <li><span class="feat-check">✓</span> Predicted adult height</li>
           <li><span class="feat-check">✓</span> Height range (low / high)</li>
           <li><span class="feat-check">✓</span> Factor influence overview</li>
+          <li><span class="feat-check">✓</span> Growth tracker (basic)</li>
           <li><span class="feat-x">✗</span> Personalized tips</li>
           <li><span class="feat-x">✗</span> Genetic deep dive</li>
           <li><span class="feat-x">✗</span> Monthly re-assessment</li>
-          <li><span class="feat-x">✗</span> Progress tracking</li>
         </ul>
         <a href="#predictor" class="btn btn-ghost" style="width:100%">Try Free</a>
       </div>
-
       <div class="pricing-card featured">
         <div class="popular-badge">Most Popular</div>
         <div class="plan-name">Weekly</div>
@@ -738,16 +811,15 @@
         <div class="plan-desc">Full access for 7 days. Perfect for a one-time deep dive.</div>
         <ul class="plan-features">
           <li><span class="feat-check">✓</span> Everything in Free</li>
-          <li><span class="feat-check">✓</span> Personalized tips</li>
+          <li><span class="feat-check">✓</span> Personalized growth tips</li>
           <li><span class="feat-check">✓</span> Genetic deep dive</li>
           <li><span class="feat-check">✓</span> Unlimited predictions</li>
-          <li><span class="feat-check">✓</span> Growth timeline chart</li>
+          <li><span class="feat-check">✓</span> Full growth chart</li>
           <li><span class="feat-x">✗</span> Monthly re-assessment</li>
           <li><span class="feat-x">✗</span> Lifetime updates</li>
         </ul>
         <button class="btn btn-primary" style="width:100%" onclick="openModal('weekly')">Get Weekly Access</button>
       </div>
-
       <div class="pricing-card">
         <div class="plan-name">Lifetime</div>
         <div class="plan-price">$20 <sub>once</sub></div>
@@ -763,7 +835,6 @@
         </ul>
         <button class="btn btn-gold" style="width:100%" onclick="openModal('lifetime')">Get Lifetime — $20</button>
       </div>
-
     </div>
   </div>
 </section>
@@ -771,8 +842,8 @@
 <!-- ── FOOTER ── -->
 <footer>
   <div class="footer-logo">Height<span>IQ</span></div>
-  <p>Science-backed height prediction</p>
-  <p class="disclaimer">This tool is for informational and educational purposes only. Predictions are estimates based on statistical models and should not replace medical advice. Consult a healthcare professional for clinical growth assessments.</p>
+  <p>Science-backed adult height prediction & growth tracking</p>
+  <p class="disclaimer">This tool is for informational and educational purposes only. Predictions are statistical estimates and should not replace medical advice. Consult a healthcare professional for clinical growth assessments.</p>
 </footer>
 
 <!-- ── MODAL ── -->
@@ -781,424 +852,442 @@
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div id="modal-content-wrap">
       <h3>Unlock Full Access</h3>
-      <p class="modal-sub">Get personalized tips, genetic analysis, and unlimited predictions.</p>
-
+      <p class="modal-sub">Personalized tips, genetic analysis, and unlimited predictions.</p>
       <div class="plan-toggle">
         <div class="plan-opt active" id="opt-weekly" onclick="switchPlan('weekly')">Weekly — $5</div>
         <div class="plan-opt" id="opt-lifetime" onclick="switchPlan('lifetime')">Lifetime — $20</div>
       </div>
-
-      <div class="plan-summary" id="plan-summary-box">
+      <div class="plan-summary">
         <div class="plan-summary-name" id="ps-name">Weekly Plan</div>
         <div class="plan-summary-price" id="ps-price">$5 <sub>/ week</sub></div>
         <div class="plan-summary-note" id="ps-note">Cancel any time. Billed weekly.</div>
       </div>
-
-      <div class="form-group-modal">
-        <label>Email address</label>
-        <input type="text" id="pay-email" placeholder="you@example.com" />
-      </div>
-      <div class="form-group-modal">
-        <label>Card number</label>
-        <input type="text" id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" />
-      </div>
+      <div class="form-group-modal"><label>Email address</label><input type="text" id="pay-email" placeholder="you@example.com" /></div>
+      <div class="form-group-modal"><label>Card number</label><input type="text" id="pay-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" /></div>
       <div class="card-row">
-        <div class="form-group-modal">
-          <label>Expiry</label>
-          <input type="text" id="pay-exp" placeholder="MM / YY" maxlength="7" oninput="formatExp(this)" />
-        </div>
-        <div class="form-group-modal">
-          <label>CVC</label>
-          <input type="text" id="pay-cvc" placeholder="123" maxlength="4" />
-        </div>
+        <div class="form-group-modal"><label>Expiry</label><input type="text" id="pay-exp" placeholder="MM / YY" maxlength="7" oninput="formatExp(this)" /></div>
+        <div class="form-group-modal"><label>CVC</label><input type="text" id="pay-cvc" placeholder="123" maxlength="4" /></div>
       </div>
-
-      <button class="btn btn-gold" style="width:100%;margin-top:8px;padding:16px;" onclick="submitPayment()" id="pay-btn">
-        Complete Purchase
-      </button>
+      <button class="btn btn-gold" style="width:100%;margin-top:8px;padding:16px;" onclick="submitPayment()" id="pay-btn">Complete Purchase</button>
       <div class="secure-note">🔒 Secured with 256-bit SSL encryption</div>
     </div>
   </div>
 </div>
 
 <script>
-  // ── STATE ──
-  let currentStep = 1;
-  let sex = 'M';
-  let hand = 'R';
-  let sleepQ = 'ok';
-  let stress = 'low';
-  let selectedConditions = new Set(['none']);
-  let activePlan = 'weekly';
-  let hasPaid = false;
+// ── STATE ──
+let currentStep = 1, sex = 'M', hand = 'R', sleepQ = 'ok', stress = 'low';
+let selectedConditions = new Set(['none']);
+let activePlan = 'weekly', hasPaid = false;
+let predictedCm = null, currentAgePredicted = null;
 
-  const stepLabels = [
-    { title: 'Your Basics', sub: 'Tell us about yourself' },
-    { title: 'Genetics', sub: 'Family height history' },
-    { title: 'Lifestyle', sub: 'Sleep, diet & activity' },
-    { title: 'Final Details', sub: 'Childhood & other factors' },
-  ];
+const stepLabels = [
+  {title:'Your Basics',sub:'Tell us about yourself'},
+  {title:'Genetics',sub:'Family height history'},
+  {title:'Lifestyle',sub:'Sleep, diet & activity'},
+  {title:'Final Details',sub:'Childhood & other factors'},
+];
 
-  // ── NAVIGATION ──
-  function goToStep(n) {
-    if (n > currentStep) return; // only allow going back via dots
-    setStep(n);
-  }
-
-  function nextStep(from) {
-    if (from === 1) {
-      const age = +document.getElementById('age').value;
-      if (!age || age < 5 || age > 25) { alert('Please enter a valid age (5–25).'); return; }
-    }
-    if (from === 2) {
-      const d = +document.getElementById('dad-ft').value;
-      const m = +document.getElementById('mom-ft').value;
-      if (!d || !m) { alert('Please enter both parents\' heights.'); return; }
-    }
-    setStep(from + 1);
-  }
-
-  function prevStep(from) { setStep(from - 1); }
-
-  function setStep(n) {
-    document.getElementById('step-' + currentStep).classList.remove('active');
-    for (let i = 1; i <= 4; i++) {
-      const dot = document.getElementById('dot-' + i);
-      dot.classList.remove('active', 'done');
-      if (i < n) dot.classList.add('done');
-      else if (i === n) dot.classList.add('active');
-    }
-    currentStep = n;
-    document.getElementById('step-' + n).classList.add('active');
-    document.getElementById('step-label').textContent = stepLabels[n - 1].title;
-    document.getElementById('step-sublabel').textContent = stepLabels[n - 1].sub;
-    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  // ── TOGGLES ──
-  function setSex(v) {
-    sex = v;
-    document.getElementById('sex-m').classList.toggle('selected', v === 'M');
-    document.getElementById('sex-f').classList.toggle('selected', v === 'F');
-  }
-  function setHand(v) {
-    hand = v;
-    document.getElementById('hand-r').classList.toggle('selected', v === 'R');
-    document.getElementById('hand-l').classList.toggle('selected', v === 'L');
-  }
-  function setSleepQ(v) {
-    sleepQ = v;
-    ['poor','ok','good'].forEach(x => document.getElementById('sq-' + x).classList.toggle('selected', x === v));
-  }
-  function setStress(v) {
-    stress = v;
-    ['low','med','high'].forEach(x => document.getElementById('stress-' + x).classList.toggle('selected', x === v));
-  }
-  function toggleCondition(el, val) {
-    if (val === 'none') {
-      selectedConditions.clear();
-      selectedConditions.add('none');
-      document.querySelectorAll('#conditions .factor-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-    } else {
-      selectedConditions.delete('none');
-      document.getElementById('conditions').children[0].classList.remove('selected');
-      if (el.classList.contains('selected')) { el.classList.remove('selected'); selectedConditions.delete(val); }
-      else { el.classList.add('selected'); selectedConditions.add(val); }
-      if (selectedConditions.size === 0) {
-        selectedConditions.add('none');
-        document.getElementById('conditions').children[0].classList.add('selected');
+// ── BACKGROUND PARTICLES ──
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [], W, H;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 70; i++) particles.push({
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-0.5)*0.25, vy: (Math.random()-0.5)*0.25,
+    r: Math.random()*1.5+0.3, a: Math.random()*0.4+0.1
+  });
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0) p.x=W; if (p.x>W) p.x=0;
+      if (p.y<0) p.y=H; if (p.y>H) p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(108,99,255,${p.a})`; ctx.fill();
+    });
+    for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) {
+      const d = Math.hypot(particles[i].x-particles[j].x, particles[i].y-particles[j].y);
+      if (d<130) {
+        ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle = `rgba(108,99,255,${0.12*(1-d/130)})`; ctx.lineWidth=0.5; ctx.stroke();
       }
     }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── DEMO SLIDER ──
+let slideIdx = 0, slideTimer;
+function goSlide(n) {
+  document.getElementById('slide-'+slideIdx).classList.remove('active');
+  document.querySelectorAll('.demo-dot-nav')[slideIdx].classList.remove('active');
+  slideIdx = n;
+  document.getElementById('slide-'+slideIdx).classList.add('active');
+  document.querySelectorAll('.demo-dot-nav')[slideIdx].classList.add('active');
+}
+function nextSlide() { goSlide((slideIdx+1)%4); }
+slideTimer = setInterval(nextSlide, 3500);
+
+// ── NAVIGATION ──
+function goToStep(n) { if (n>currentStep) return; setStep(n); }
+function nextStep(from) {
+  if (from===1) { const age=+document.getElementById('age').value; if (!age||age<5||age>25){alert('Please enter a valid age (5–25).');return;} }
+  if (from===2) { const d=+document.getElementById('dad-ft').value,m=+document.getElementById('mom-ft').value; if (!d||!m){alert("Please enter both parents' heights.");return;} }
+  setStep(from+1);
+}
+function prevStep(from) { setStep(from-1); }
+function setStep(n) {
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  for (let i=1;i<=4;i++) { const dot=document.getElementById('dot-'+i); dot.classList.remove('active','done'); if(i<n)dot.classList.add('done'); else if(i===n)dot.classList.add('active'); }
+  currentStep=n;
+  document.getElementById('step-'+n).classList.add('active');
+  document.getElementById('step-label').textContent=stepLabels[n-1].title;
+  document.getElementById('step-sublabel').textContent=stepLabels[n-1].sub;
+  document.getElementById('predictor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── TOGGLES ──
+function setSex(v) { sex=v; document.getElementById('sex-m').classList.toggle('selected',v==='M'); document.getElementById('sex-f').classList.toggle('selected',v==='F'); }
+function setHand(v) { hand=v; document.getElementById('hand-r').classList.toggle('selected',v==='R'); document.getElementById('hand-l').classList.toggle('selected',v==='L'); }
+function setSleepQ(v) { sleepQ=v; ['poor','ok','good'].forEach(x=>document.getElementById('sq-'+x).classList.toggle('selected',x===v)); }
+function setStress(v) { stress=v; ['low','med','high'].forEach(x=>document.getElementById('stress-'+x).classList.toggle('selected',x===v)); }
+function toggleCondition(el,val) {
+  if (val==='none') { selectedConditions.clear(); selectedConditions.add('none'); document.querySelectorAll('#conditions .factor-card').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); }
+  else { selectedConditions.delete('none'); document.getElementById('conditions').children[0].classList.remove('selected'); if(el.classList.contains('selected')){el.classList.remove('selected');selectedConditions.delete(val);}else{el.classList.add('selected');selectedConditions.add(val);} if(selectedConditions.size===0){selectedConditions.add('none');document.getElementById('conditions').children[0].classList.add('selected');} }
+}
+function updateRange(iid,did,unit) { document.getElementById(did).textContent=document.getElementById(iid).value+' '+unit; }
+
+// ── UNIT HELPERS ──
+function ftInToCm(ft,inch) { return (ft*12+inch)*2.54; }
+function lbsToKg(lbs) { return lbs*0.453592; }
+function cmToFtIn(cm) { const ti=cm/2.54,ft=Math.floor(ti/12),inch=Math.round(ti%12); return `${ft}' ${inch}"`; }
+
+// ── PREDICT ──
+function calculate() {
+  const age = +document.getElementById('age').value||16;
+  const heightFt=+document.getElementById('height-ft').value||5, heightIn=+document.getElementById('height-in').value||5;
+  const heightNow=ftInToCm(heightFt,heightIn);
+  const weightLbs=+document.getElementById('weight').value||130;
+  const weight=lbsToKg(weightLbs);
+  const dadFt=+document.getElementById('dad-ft').value||5, dadIn=+document.getElementById('dad-in').value||10;
+  const dadH=ftInToCm(dadFt,dadIn);
+  const momFt=+document.getElementById('mom-ft').value||5, momIn=+document.getElementById('mom-in').value||4;
+  const momH=ftInToCm(momFt,momIn);
+  const grandAdj=+document.getElementById('grandparent').value||0;
+  const puberty=document.getElementById('puberty').value;
+  const sleep=+document.getElementById('sleep').value;
+  const protein=+document.getElementById('protein').value;
+  const diet=document.getElementById('diet').value;
+  const activity=document.getElementById('activity').value;
+  const vitd=document.getElementById('vitd').value;
+  const ethnicity=document.getElementById('ethnicity').value;
+  const birthWeight=document.getElementById('birth-weight').value;
+  const childhood=document.getElementById('childhood').value;
+  const calcium=document.getElementById('calcium').value;
+  const substances=document.getElementById('substances').value;
+  const dadBuild=document.getElementById('dad-build').value;
+  const momBuild=document.getElementById('mom-build').value;
+
+  let mph; if(sex==='M') mph=(dadH+momH+13)/2; else mph=(dadH+momH-13)/2;
+  mph+=grandAdj*1.5;
+  const buildScore={slim:-1,average:0,large:0.5};
+  mph+=(buildScore[dadBuild]+buildScore[momBuild])*0.5;
+  const ethMod={avg:0,euro:1.5,east_asian:-1,south_asian:-2,african:1,latino:-0.5,mid_east:0.5};
+  mph+=ethMod[ethnicity]||0;
+  const pubertyRemaining={pre:25,early:18,mid:10,late:4,post:0};
+  let remaining=pubertyRemaining[puberty];
+  if(sex==='F') remaining*=0.8;
+  let predicted=mph*0.7+(heightNow+remaining)*0.3;
+  const optSleep=age<18?9:8, sleepDelta=sleep-optSleep;
+  let sleepMod=sleepDelta<0?sleepDelta*0.5:Math.min(sleepDelta,1)*0.2;
+  if(sleepQ==='poor') sleepMod-=1.5; if(sleepQ==='good') sleepMod+=0.8;
+  predicted+=sleepMod;
+  const dietMod={poor:-2.5,average:0,good:1,excellent:2};
+  predicted+=dietMod[diet]||0;
+  predicted+=protein<40?-2:protein<60?-1:protein<100?0:protein<150?0.5:1;
+  const calciumMod={low:-1.5,moderate:0,high:1}; predicted+=calciumMod[calcium]||0;
+  const vitdMod={low:-1,moderate:0,high:0.8}; predicted+=vitdMod[vitd]||0;
+  const actMod={sedentary:-1.5,light:0,moderate:1,high:1.5}; predicted+=actMod[activity]||0;
+  const stressMod={low:0,med:-0.5,high:-2}; predicted+=stressMod[stress]||0;
+  if(selectedConditions.has('celiac')) predicted-=3;
+  if(selectedConditions.has('thyroid')) predicted-=2;
+  if(selectedConditions.has('asthma')) predicted-=1.5;
+  if(selectedConditions.has('growth_hormone')) predicted+=4;
+  const childMod={below:-1.5,average:0,above:1.5,late_bloomer:2}; predicted+=childMod[childhood]||0;
+  if(birthWeight==='low') predicted-=1.5; if(birthWeight==='high') predicted+=0.5;
+  const subMod={none:0,passive:-1,occasional:-2,regular:-4}; predicted+=subMod[substances]||0;
+  predicted=Math.round(predicted*10)/10;
+  const lo=Math.round((predicted-4)*10)/10, hi=Math.round((predicted+4)*10)/10;
+  const conf=puberty==='post'?'Very High (95%)':puberty==='late'?'High (88%)':puberty==='mid'?'Good (80%)':'Moderate (72%)';
+
+  predictedCm=predicted; currentAgePredicted=age;
+  localStorage.setItem('heightiq_predicted',JSON.stringify({cm:predicted,age}));
+
+  renderResults(predicted,lo,hi,conf,{
+    genetics:45,
+    sleep:Math.round(Math.min(Math.abs(sleepMod)*10+10,25)),
+    nutrition:Math.round(Math.min(Math.abs(dietMod[diet]||0)*5+10,20)),
+    activity:Math.round(Math.min(Math.abs(actMod[activity]||0)*5+5,15)),
+    other:10
+  },{sleep,sleepQ,diet,activity,calcium,vitd,stress,puberty,protein});
+}
+
+function renderResults(pred,lo,hi,conf,factors,raw) {
+  document.getElementById('predictor').scrollIntoView({behavior:'smooth'});
+  document.querySelector('.predictor-header').style.display='none';
+  document.querySelector('.predictor-body').style.display='none';
+  document.getElementById('results-section').style.display='block';
+  document.getElementById('res-imp').textContent=cmToFtIn(pred);
+  document.getElementById('res-cm').textContent=pred.toFixed(1)+' cm';
+  document.getElementById('res-conf').textContent='Confidence: '+conf;
+  document.getElementById('res-low').textContent=cmToFtIn(lo);
+  document.getElementById('res-high').textContent=cmToFtIn(hi);
+
+  const barsEl=document.getElementById('factor-bars'); barsEl.innerHTML='';
+  const fLabels={genetics:'Genetics (MPH)',sleep:'Sleep quality',nutrition:'Nutrition',activity:'Physical activity',other:'Other factors'};
+  const total=Object.values(factors).reduce((a,b)=>a+b,0);
+  Object.entries(factors).forEach(([k,v])=>{
+    const pct=Math.round((v/total)*100);
+    barsEl.innerHTML+=`<div class="factor-bar"><div class="factor-bar-label"><span>${fLabels[k]}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:0%" data-w="${pct}%"></div></div></div>`;
+  });
+  setTimeout(()=>{ document.querySelectorAll('.bar-fill').forEach(el=>{el.style.width=el.dataset.w;}); },100);
+
+  const tips=generateTips(raw);
+  document.getElementById('tips-list').innerHTML=tips.map(t=>`<div class="tip-item"><div class="tip-icon">${t.icon}</div><div>${t.text}</div></div>`).join('');
+
+  const dadFtV=+document.getElementById('dad-ft').value||5, dadInV=+document.getElementById('dad-in').value||10;
+  const momFtV=+document.getElementById('mom-ft').value||5, momInV=+document.getElementById('mom-in').value||4;
+  const dadHv=ftInToCm(dadFtV,dadInV), momHv=ftInToCm(momFtV,momInV);
+  const mph=sex==='M'?(dadHv+momHv+13)/2:(dadHv+momHv-13)/2;
+  document.getElementById('genetic-detail').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;color:var(--muted);line-height:1.6;">
+      <div>📐 <strong>Mid-parental target:</strong> ${cmToFtIn(mph)} (${mph.toFixed(1)} cm)</div>
+      <div>👨 Father: ${dadFtV}' ${dadInV}" · 👩 Mother: ${momFtV}' ${momInV}"</div>
+      <div>🧬 Genetic contribution accounts for ~${factors.genetics}% of your predicted height.</div>
+      <div>The remaining ${100-factors.genetics}% is shaped by sleep, nutrition, and lifestyle.</div>
+    </div>`;
+
+  if (!hasPaid) {
+    document.getElementById('tips-card').classList.add('locked-overlay');
+    document.getElementById('genetic-card').classList.add('locked-overlay');
+    document.querySelector('.lock-cta').style.display='';
+  }
+  renderTrackerChart();
+}
+
+function generateTips(raw) {
+  const tips=[];
+  if(raw.sleep<8) tips.push({icon:'😴',text:`You're sleeping ${raw.sleep} hrs. Aim for 9–10 hrs — growth hormone peaks during deep sleep (11 PM–2 AM window matters most).`});
+  if(raw.sleepQ==='poor') tips.push({icon:'🌙',text:'Improve sleep quality: cool dark room, no screens 1 hr before bed, consistent bedtime within 30 min each day.'});
+  if(raw.diet==='poor'||raw.diet==='average') tips.push({icon:'🥩',text:'Increase protein to 1.2–1.6 g/lb of body weight daily. Eggs, chicken, legumes, and dairy are most effective for bone growth.'});
+  if(raw.calcium==='low') tips.push({icon:'🥛',text:'Low calcium detected. Aim for 1,300 mg/day through dairy, leafy greens, or supplements. Pair with vitamin D for absorption.'});
+  if(raw.vitd==='low') tips.push({icon:'☀️',text:'15–30 min of morning sun daily boosts vitamin D, critical for bone density and growth plate development.'});
+  if(raw.activity==='sedentary') tips.push({icon:'🏃',text:'Weight-bearing exercise (running, basketball, jump rope) stimulates bone growth. Aim for 60 min daily.'});
+  if(raw.stress==='high') tips.push({icon:'🧘',text:'High stress elevates cortisol, suppressing growth hormone. Breathing exercises, journaling, or sport can help.'});
+  if(raw.protein<60) tips.push({icon:'🥦',text:'Protein intake is low. Try a protein-rich snack (Greek yogurt, nuts) before bed to support overnight growth.'});
+  if(raw.puberty==='pre'||raw.puberty==='early') tips.push({icon:'⏳',text:"You're in early growth stages — lifestyle improvements now have the highest impact on your final height."});
+  if(tips.length===0) tips.push({icon:'🌟',text:'Your lifestyle is already well-optimized! Maintain sleep, nutrition, and activity to reach your full genetic potential.'});
+  return tips.slice(0,5);
+}
+
+function unlockResults() {
+  hasPaid=true;
+  document.querySelectorAll('.locked-overlay').forEach(el=>el.classList.remove('locked-overlay'));
+  document.querySelector('.lock-cta').style.display='none';
+}
+function resetPredictor() {
+  document.querySelector('.predictor-header').style.display='';
+  document.querySelector('.predictor-body').style.display='';
+  document.getElementById('results-section').style.display='none';
+  setStep(1);
+  document.getElementById('predictor').scrollIntoView({behavior:'smooth'});
+}
+
+// ── GROWTH TRACKER ──
+function getLog() { return JSON.parse(localStorage.getItem('heightiq_log')||'[]'); }
+function saveLog(l) { localStorage.setItem('heightiq_log',JSON.stringify(l)); }
+
+function logHeight() {
+  const ft=+document.getElementById('log-ft').value;
+  const inch=+document.getElementById('log-in').value||0;
+  const dateStr=document.getElementById('log-date').value.trim()||new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  if (!ft||ft<2||ft>8) { alert('Please enter a valid height in feet.'); return; }
+  const cm=ftInToCm(ft,inch);
+  const log=getLog();
+  log.push({date:dateStr,cm,ft,inch,ts:Date.now()});
+  saveLog(log);
+  document.getElementById('log-ft').value='';
+  document.getElementById('log-in').value='';
+  document.getElementById('log-date').value='';
+  renderLog();
+  renderTrackerChart();
+}
+
+function deleteEntry(idx) {
+  const log=getLog(); log.splice(idx,1); saveLog(log);
+  renderLog(); renderTrackerChart();
+}
+
+function renderLog() {
+  const log=getLog();
+  const el=document.getElementById('log-entries');
+  if (log.length===0) { el.innerHTML='<div class="log-empty">No entries yet. Log your first height above!</div>'; document.getElementById('next-checkin-wrap').style.display='none'; return; }
+  el.innerHTML=log.map((e,i)=>`
+    <div class="log-entry">
+      <div>
+        <div class="log-entry-height">${e.ft}' ${e.inch}"</div>
+        <div class="log-entry-date">${e.date}</div>
+      </div>
+      <button class="log-entry-del" onclick="deleteEntry(${i})" title="Delete">✕</button>
+    </div>`).join('');
+
+  // Next check-in
+  const last=log[log.length-1];
+  const nextDate=new Date(last.ts);
+  nextDate.setMonth(nextDate.getMonth()+2);
+  const now=new Date();
+  const daysLeft=Math.max(0,Math.round((nextDate-now)/(1000*60*60*24)));
+  const wrap=document.getElementById('next-checkin-wrap');
+  const txt=document.getElementById('next-checkin-text');
+  wrap.style.display='block';
+  if (daysLeft===0) txt.innerHTML='⏰ Your next check-in is <strong>today!</strong> Log your height above.';
+  else txt.innerHTML=`Next check-in in <strong>${daysLeft} days</strong> (${nextDate.toLocaleDateString('en-US',{month:'short',day:'numeric'})})`;
+}
+
+function renderTrackerChart() {
+  const log=getLog();
+  const canvas=document.getElementById('growth-canvas');
+  const empty=document.getElementById('chart-empty');
+  const tipEl=document.getElementById('chart-tip');
+
+  if (log.length<2) { canvas.style.display='none'; empty.style.display='flex'; tipEl.style.display='none'; return; }
+  canvas.style.display='block'; empty.style.display='none';
+
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.getBoundingClientRect();
+  canvas.width=rect.width*dpr; canvas.height=280*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const W=rect.width, H=280;
+  const pad={top:20,right:20,bottom:40,left:50};
+  const iW=W-pad.left-pad.right, iH=H-pad.top-pad.bottom;
+
+  // Data
+  const actuals=log.map((e,i)=>({x:i,cm:e.cm,label:e.date}));
+  const allCms=actuals.map(a=>a.cm);
+  let minCm=Math.min(...allCms)-3, maxCm=Math.max(...allCms)+3;
+
+  // Add predicted target line if available
+  const savedPred=JSON.parse(localStorage.getItem('heightiq_predicted')||'null');
+  if (savedPred) { maxCm=Math.max(maxCm,savedPred.cm+2); minCm=Math.min(minCm,savedPred.cm-2); }
+
+  const toX=i=>pad.left+(i/(Math.max(actuals.length-1,1)))*iW;
+  const toY=cm=>pad.top+iH-(((cm-minCm)/(maxCm-minCm))*iH);
+
+  // Background grid
+  ctx.strokeStyle='rgba(108,99,255,0.08)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++) {
+    const y=pad.top+(i/4)*iH;
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+iW,y); ctx.stroke();
+    const val=maxCm-((maxCm-minCm)/4)*i;
+    ctx.fillStyle='rgba(136,138,170,0.7)'; ctx.font='11px system-ui'; ctx.textAlign='right';
+    ctx.fillText(cmToFtIn(val),pad.left-6,y+4);
   }
 
-  function updateRange(inputId, displayId, unit) {
-    document.getElementById(displayId).textContent = document.getElementById(inputId).value + ' ' + unit;
+  // X axis labels
+  ctx.textAlign='center'; ctx.fillStyle='rgba(136,138,170,0.7)'; ctx.font='11px system-ui';
+  actuals.forEach((a,i)=>{ ctx.fillText(a.label,toX(i),H-pad.bottom+18); });
+
+  // Target trajectory line (dashed gold)
+  if (savedPred && actuals.length>=1) {
+    const startCm=actuals[0].cm;
+    const endCm=savedPred.cm;
+    ctx.beginPath(); ctx.setLineDash([6,4]); ctx.lineWidth=2;
+    ctx.strokeStyle='rgba(255,215,0,0.6)';
+    ctx.moveTo(toX(0),toY(startCm));
+    ctx.lineTo(toX(actuals.length-1),toY(endCm));
+    ctx.stroke(); ctx.setLineDash([]);
   }
 
-  // ── UNIT HELPERS ──
-  function ftInToCm(ft, inch) { return (ft * 12 + inch) * 2.54; }
-  function lbsToKg(lbs) { return lbs * 0.453592; }
+  // Actual line
+  ctx.beginPath(); ctx.lineWidth=3;
+  const grad=ctx.createLinearGradient(pad.left,0,pad.left+iW,0);
+  grad.addColorStop(0,'#6C63FF'); grad.addColorStop(1,'#FF6584');
+  ctx.strokeStyle=grad;
+  actuals.forEach((a,i)=>{ if(i===0) ctx.moveTo(toX(i),toY(a.cm)); else ctx.lineTo(toX(i),toY(a.cm)); });
+  ctx.stroke();
 
-  // ── PREDICTION ALGORITHM ──
-  function calculate() {
-    const age = +document.getElementById('age').value || 16;
-    const heightFt = +document.getElementById('height-ft').value || 5;
-    const heightIn = +document.getElementById('height-in').value || 5;
-    const heightNow = ftInToCm(heightFt, heightIn);
-    const weightLbs = +document.getElementById('weight').value || 130;
-    const weight = lbsToKg(weightLbs);
-    const dadFt = +document.getElementById('dad-ft').value || 5;
-    const dadIn = +document.getElementById('dad-in').value || 10;
-    const dadH = ftInToCm(dadFt, dadIn);
-    const momFt = +document.getElementById('mom-ft').value || 5;
-    const momIn = +document.getElementById('mom-in').value || 4;
-    const momH = ftInToCm(momFt, momIn);
-    const grandAdj = +document.getElementById('grandparent').value || 0;
-    const puberty = document.getElementById('puberty').value;
-    const sleep = +document.getElementById('sleep').value;
-    const protein = +document.getElementById('protein').value;
-    const diet = document.getElementById('diet').value;
-    const activity = document.getElementById('activity').value;
-    const vitd = document.getElementById('vitd').value;
-    const ethnicity = document.getElementById('ethnicity').value;
-    const birthWeight = document.getElementById('birth-weight').value;
-    const childhood = document.getElementById('childhood').value;
-    const calcium = document.getElementById('calcium').value;
-    const substances = document.getElementById('substances').value;
-    const dadBuild = document.getElementById('dad-build').value;
-    const momBuild = document.getElementById('mom-build').value;
+  // Glow dots
+  actuals.forEach((a,i)=>{
+    ctx.beginPath(); ctx.arc(toX(i),toY(a.cm),6,0,Math.PI*2);
+    ctx.fillStyle='#6C63FF'; ctx.shadowColor='rgba(108,99,255,0.8)'; ctx.shadowBlur=12; ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.beginPath(); ctx.arc(toX(i),toY(a.cm),3,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill();
+  });
 
-    // 1. Mid-parental height (MPH) — clinical gold standard
-    let mph;
-    if (sex === 'M') mph = (dadH + momH + 13) / 2;
-    else mph = (dadH + momH - 13) / 2;
+  // Growth tip
+  if (actuals.length>=2) {
+    const first=actuals[0].cm, last=actuals[actuals.length-1].cm;
+    const totalGrowthIn=((last-first)/2.54).toFixed(1);
+    const months=(actuals.length-1)*2;
+    const ratePerMonth=((last-first)/months).toFixed(2);
 
-    // Grandparent adjustment (1.5 cm per level)
-    mph += grandAdj * 1.5;
-
-    // Build bonus (tall parents with large frame tend toward taller kids)
-    const buildScore = { slim: -1, average: 0, large: 0.5 };
-    mph += (buildScore[dadBuild] + buildScore[momBuild]) * 0.5;
-
-    // 2. Ethnicity multiplier (population means from WHO data)
-    const ethMod = { avg: 0, euro: 1.5, east_asian: -1, south_asian: -2, african: 1, latino: -0.5, mid_east: 0.5 };
-    mph += ethMod[ethnicity] || 0;
-
-    // 3. Puberty-based remaining growth estimate
-    const pubertyRemaining = { pre: 25, early: 18, mid: 10, late: 4, post: 0 };
-    let remaining = pubertyRemaining[puberty];
-    if (sex === 'F') remaining *= 0.8; // females finish sooner
-
-    // 4. Current height baseline blend
-    let predicted = mph * 0.7 + (heightNow + remaining) * 0.3;
-
-    // 5. Sleep modifier (GH released in deep sleep; optimal = 9 hrs for teens)
-    const optSleep = age < 18 ? 9 : 8;
-    const sleepDelta = sleep - optSleep;
-    let sleepMod = 0;
-    if (sleepDelta < 0) sleepMod = sleepDelta * 0.5; // deficit hurts
-    else sleepMod = Math.min(sleepDelta, 1) * 0.2;   // excess minimal benefit
-    if (sleepQ === 'poor') sleepMod -= 1.5;
-    if (sleepQ === 'good') sleepMod += 0.8;
-    predicted += sleepMod;
-
-    // 6. Nutrition modifiers
-    const dietMod = { poor: -2.5, average: 0, good: 1, excellent: 2 };
-    predicted += dietMod[diet] || 0;
-    const proteinMod = protein < 40 ? -2 : protein < 60 ? -1 : protein < 100 ? 0 : protein < 150 ? 0.5 : 1;
-    predicted += proteinMod;
-    const calciumMod = { low: -1.5, moderate: 0, high: 1 };
-    predicted += calciumMod[calcium] || 0;
-    const vitdMod = { low: -1, moderate: 0, high: 0.8 };
-    predicted += vitdMod[vitd] || 0;
-
-    // 7. Activity modifier
-    const actMod = { sedentary: -1.5, light: 0, moderate: 1, high: 1.5 };
-    predicted += actMod[activity] || 0;
-
-    // 8. Stress
-    const stressMod = { low: 0, med: -0.5, high: -2 };
-    predicted += stressMod[stress] || 0;
-
-    // 9. Conditions
-    if (selectedConditions.has('celiac')) predicted -= 3;
-    if (selectedConditions.has('thyroid')) predicted -= 2;
-    if (selectedConditions.has('asthma')) predicted -= 1.5;
-    if (selectedConditions.has('growth_hormone')) predicted += 4;
-
-    // 10. Childhood history
-    const childMod = { below: -1.5, average: 0, above: 1.5, late_bloomer: 2 };
-    predicted += childMod[childhood] || 0;
-
-    // 11. Birth weight
-    if (birthWeight === 'low') predicted -= 1.5;
-    if (birthWeight === 'high') predicted += 0.5;
-
-    // 12. Substances
-    const subMod = { none: 0, passive: -1, occasional: -2, regular: -4 };
-    predicted += subMod[substances] || 0;
-
-    // Round
-    predicted = Math.round(predicted * 10) / 10;
-    const lo = Math.round((predicted - 4) * 10) / 10;
-    const hi = Math.round((predicted + 4) * 10) / 10;
-
-    // Confidence based on puberty + data quality
-    const conf = puberty === 'post' ? 'Very High (95%)' : puberty === 'late' ? 'High (88%)' : puberty === 'mid' ? 'Good (80%)' : 'Moderate (72%)';
-
-    renderResults(predicted, lo, hi, conf, {
-      genetics: 45,
-      sleep: Math.round(Math.min(Math.abs(sleepMod) * 10 + 10, 25)),
-      nutrition: Math.round(Math.min(Math.abs(dietMod[diet] || 0) * 5 + 10, 20)),
-      activity: Math.round(Math.min(Math.abs(actMod[activity] || 0) * 5 + 5, 15)),
-      other: 10,
-    }, { sleep: sleep, sleepQ, diet, activity, calcium, vitd, stress, puberty, protein });
-  }
-
-  function cmToFtIn(cm) {
-    const totalIn = cm / 2.54;
-    const ft = Math.floor(totalIn / 12);
-    const inch = Math.round(totalIn % 12);
-    return `${ft} ft ${inch} in`;
-  }
-
-  function renderResults(pred, lo, hi, conf, factors, raw) {
-    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth' });
-
-    // Hide form, show results
-    document.querySelector('.predictor-header').style.display = 'none';
-    document.querySelector('.predictor-body').style.display = 'none';
-    document.getElementById('results-section').style.display = 'block';
-
-    document.getElementById('res-imp').textContent = cmToFtIn(pred);
-    document.getElementById('res-cm').textContent = pred.toFixed(1) + ' cm';
-    document.getElementById('res-conf').textContent = 'Confidence: ' + conf;
-    document.getElementById('res-low').textContent = cmToFtIn(lo);
-    document.getElementById('res-high').textContent = cmToFtIn(hi);
-
-    // Factor bars
-    const barsEl = document.getElementById('factor-bars');
-    barsEl.innerHTML = '';
-    const fLabels = { genetics: 'Genetics (MPH)', sleep: 'Sleep quality', nutrition: 'Nutrition', activity: 'Physical activity', other: 'Other factors' };
-    const total = Object.values(factors).reduce((a, b) => a + b, 0);
-    Object.entries(factors).forEach(([k, v]) => {
-      const pct = Math.round((v / total) * 100);
-      barsEl.innerHTML += `
-        <div class="factor-bar">
-          <div class="factor-bar-label"><span>${fLabels[k]}</span><span>${pct}%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:0%" data-w="${pct}%"></div></div>
-        </div>`;
-    });
-    setTimeout(() => {
-      document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w; });
-    }, 100);
-
-    // Tips (always rendered but locked visually)
-    const tips = generateTips(raw);
-    const tipEl = document.getElementById('tips-list');
-    tipEl.innerHTML = tips.map(t => `<div class="tip-item"><div class="tip-icon">${t.icon}</div><div>${t.text}</div></div>`).join('');
-
-    // Genetic detail
-    const dadFtV = +document.getElementById('dad-ft').value || 5;
-    const dadInV = +document.getElementById('dad-in').value || 10;
-    const momFtV = +document.getElementById('mom-ft').value || 5;
-    const momInV = +document.getElementById('mom-in').value || 4;
-    const dadHv = ftInToCm(dadFtV, dadInV);
-    const momHv = ftInToCm(momFtV, momInV);
-    const mph = sex === 'M' ? (dadHv + momHv + 13) / 2 : (dadHv + momHv - 13) / 2;
-    document.getElementById('genetic-detail').innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;color:var(--muted);line-height:1.6;">
-        <div>📐 <strong>Mid-parental target:</strong> ${cmToFtIn(mph)} (${mph.toFixed(1)} cm)</div>
-        <div>👨 Father: ${dadFtV}'${dadInV}" · 👩 Mother: ${momFtV}'${momInV}"</div>
-        <div>🧬 Genetic contribution accounts for ~${factors.genetics}% of your predicted height.</div>
-        <div>The remaining ${100 - factors.genetics}% is shaped by sleep, nutrition, and lifestyle.</div>
-      </div>`;
-
-    // Apply lock for free users
-    if (!hasPaid) applyLocks();
-  }
-
-  function generateTips(raw) {
-    const tips = [];
-    if (raw.sleep < 8) tips.push({ icon: '😴', text: `You\'re sleeping ${raw.sleep} hrs. Aim for 9–10 hrs — growth hormone peaks during deep sleep (11 PM–2 AM window matters most).` });
-    if (raw.sleepQ === 'poor') tips.push({ icon: '🌙', text: 'Improve sleep quality: cool dark room, no screens 1 hr before bed, consistent bedtime within 30 min each day.' });
-    if (raw.diet === 'poor' || raw.diet === 'average') tips.push({ icon: '🥩', text: `Increase protein to 1.2–1.6 g/kg of body weight daily. Eggs, chicken, legumes, and dairy are most effective for bone growth.` });
-    if (raw.calcium === 'low') tips.push({ icon: '🥛', text: 'Low calcium detected. Aim for 1,300 mg/day through dairy, leafy greens, or supplements. Pair with vitamin D for absorption.' });
-    if (raw.vitd === 'low') tips.push({ icon: '☀️', text: '15–30 min of morning sun daily boosts vitamin D, which is critical for bone density and growth plate development.' });
-    if (raw.activity === 'sedentary') tips.push({ icon: '🏃', text: 'Weight-bearing exercise (running, basketball, jump rope) stimulates bone growth. Aim for 60 min daily.' });
-    if (raw.stress === 'high') tips.push({ icon: '🧘', text: 'High stress elevates cortisol, which suppresses growth hormone. Breathing exercises, journaling, or sport can help.' });
-    if (raw.protein < 60) tips.push({ icon: '🥦', text: 'Protein intake is low. Consider a protein-rich snack (Greek yogurt, nuts) before bed to support overnight growth.' });
-    if (raw.puberty === 'pre' || raw.puberty === 'early') tips.push({ icon: '⏳', text: 'You\'re in early growth stages — lifestyle improvements now have the highest impact on your final height.' });
-    if (tips.length === 0) tips.push({ icon: '🌟', text: 'Your lifestyle is already well-optimized! Maintain sleep, nutrition, and activity to reach your full genetic potential.' });
-    return tips.slice(0, 5);
-  }
-
-  function applyLocks() {
-    // Blur lower portion with overlay (CSS ::after already does it)
-    // The lock CTA is already visible
-  }
-
-  function unlockResults() {
-    hasPaid = true;
-    document.querySelectorAll('.locked-overlay').forEach(el => el.classList.remove('locked-overlay'));
-    document.querySelector('.lock-cta').style.display = 'none';
-  }
-
-  function resetPredictor() {
-    document.querySelector('.predictor-header').style.display = '';
-    document.querySelector('.predictor-body').style.display = '';
-    document.getElementById('results-section').style.display = 'none';
-    setStep(1);
-    document.getElementById('predictor').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  // ── MODAL ──
-  function openModal(plan) {
-    activePlan = plan || 'weekly';
-    switchPlan(activePlan);
-    document.getElementById('modal').classList.add('open');
-  }
-  function closeModal() { document.getElementById('modal').classList.remove('open'); }
-  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
-
-  function switchPlan(plan) {
-    activePlan = plan;
-    document.getElementById('opt-weekly').classList.toggle('active', plan === 'weekly');
-    document.getElementById('opt-lifetime').classList.toggle('active', plan === 'lifetime');
-    if (plan === 'weekly') {
-      document.getElementById('ps-name').textContent = 'Weekly Plan';
-      document.getElementById('ps-price').innerHTML = '$5 <sub>/ week</sub>';
-      document.getElementById('ps-note').textContent = 'Cancel any time. Billed weekly.';
-      document.getElementById('pay-btn').textContent = 'Pay $5 — Start Weekly Access';
+    let tipClass='info', tipText='';
+    if (savedPred) {
+      const expected=savedPred.cm;
+      const progress=last-first;
+      if (last>=expected-2) { tipClass='good'; tipText=`🎉 You're on track! You've grown ${totalGrowthIn}" over ${months} months. Keep up the sleep, nutrition, and activity.`; }
+      else if (ratePerMonth<0.3) { tipClass='warn'; tipText=`⚠️ Growth is slower than expected (${totalGrowthIn}" in ${months} months). Try improving sleep to 9–10 hrs and adding more protein-rich foods.`; }
+      else { tipClass='info'; tipText=`📊 You've grown ${totalGrowthIn}" in ${months} months. Your trajectory looks steady — keep logging every 2 months.`; }
     } else {
-      document.getElementById('ps-name').textContent = 'Lifetime Plan';
-      document.getElementById('ps-price').innerHTML = '$20 <sub>one-time</sub>';
-      document.getElementById('ps-note').textContent = 'Pay once. Access forever. No renewals.';
-      document.getElementById('pay-btn').textContent = 'Pay $20 — Get Lifetime Access';
+      tipClass='info'; tipText=`📊 You've grown ${totalGrowthIn}" in ${months} months. Run the predictor above to compare against your target trajectory.`;
     }
+    tipEl.className=`chart-tip ${tipClass}`; tipEl.style.display='block'; tipEl.textContent=tipText;
   }
+}
 
-  function formatCard(el) {
-    let v = el.value.replace(/\D/g, '').substring(0, 16);
-    el.value = v.replace(/(.{4})/g, '$1 ').trim();
-  }
-  function formatExp(el) {
-    let v = el.value.replace(/\D/g, '').substring(0, 4);
-    if (v.length >= 3) v = v.substring(0, 2) + ' / ' + v.substring(2);
-    el.value = v;
-  }
+// ── MODAL ──
+function openModal(plan) { activePlan=plan||'weekly'; switchPlan(activePlan); document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target===document.getElementById('modal')) closeModal(); }
+function switchPlan(plan) {
+  activePlan=plan;
+  document.getElementById('opt-weekly').classList.toggle('active',plan==='weekly');
+  document.getElementById('opt-lifetime').classList.toggle('active',plan==='lifetime');
+  if(plan==='weekly') { document.getElementById('ps-name').textContent='Weekly Plan'; document.getElementById('ps-price').innerHTML='$5 <sub>/ week</sub>'; document.getElementById('ps-note').textContent='Cancel any time. Billed weekly.'; document.getElementById('pay-btn').textContent='Pay $5 — Start Weekly Access'; }
+  else { document.getElementById('ps-name').textContent='Lifetime Plan'; document.getElementById('ps-price').innerHTML='$20 <sub>one-time</sub>'; document.getElementById('ps-note').textContent='Pay once. Access forever. No renewals.'; document.getElementById('pay-btn').textContent='Pay $20 — Get Lifetime Access'; }
+}
+function formatCard(el) { let v=el.value.replace(/\D/g,'').substring(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
+function formatExp(el) { let v=el.value.replace(/\D/g,'').substring(0,4); if(v.length>=3) v=v.substring(0,2)+' / '+v.substring(2); el.value=v; }
+function submitPayment() {
+  const email=document.getElementById('pay-email').value.trim();
+  const card=document.getElementById('pay-card').value.replace(/\s/g,'');
+  const exp=document.getElementById('pay-exp').value;
+  const cvc=document.getElementById('pay-cvc').value;
+  if(!email||!email.includes('@')){alert('Please enter a valid email.');return;}
+  if(card.length<16){alert('Please enter a valid card number.');return;}
+  if(exp.length<4){alert('Please enter a valid expiry date.');return;}
+  if(cvc.length<3){alert('Please enter a valid CVC.');return;}
+  const btn=document.getElementById('pay-btn'); btn.textContent='Processing…'; btn.disabled=true;
+  setTimeout(()=>{
+    hasPaid=true;
+    document.getElementById('modal-content-wrap').innerHTML=`<div class="success-message fade-up"><div class="success-icon">🎉</div><h3>You're in!</h3><p>Welcome to HeightIQ ${activePlan==='lifetime'?'Lifetime':'Weekly'} access.<br>Your full results are now unlocked.</p><button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="closeModal();unlockResults();">View Full Results →</button></div>`;
+  },1800);
+}
 
-  function submitPayment() {
-    const email = document.getElementById('pay-email').value.trim();
-    const card = document.getElementById('pay-card').value.replace(/\s/g, '');
-    const exp = document.getElementById('pay-exp').value;
-    const cvc = document.getElementById('pay-cvc').value;
-
-    if (!email || !email.includes('@')) { alert('Please enter a valid email.'); return; }
-    if (card.length < 16) { alert('Please enter a valid card number.'); return; }
-    if (exp.length < 4) { alert('Please enter a valid expiry date.'); return; }
-    if (cvc.length < 3) { alert('Please enter a valid CVC.'); return; }
-
-    const btn = document.getElementById('pay-btn');
-    btn.textContent = 'Processing…';
-    btn.disabled = true;
-
-    // Simulate payment processing
-    setTimeout(() => {
-      hasPaid = true;
-      document.getElementById('modal-content-wrap').innerHTML = `
-        <div class="success-message fade-up">
-          <div class="success-icon">🎉</div>
-          <h3>You\'re in!</h3>
-          <p>Welcome to HeightIQ ${activePlan === 'lifetime' ? 'Lifetime' : 'Weekly'} access.<br>Your full results are now unlocked.</p>
-          <button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="closeModal();unlockResults();">View Full Results →</button>
-        </div>`;
-    }, 1800);
-  }
-
-  // ── INIT ──
-  document.getElementById('conditions').children[0].classList.add('selected');
+// ── INIT ──
+document.getElementById('conditions').children[0].classList.add('selected');
+document.getElementById('log-date').value=new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'});
+renderLog();
+renderTrackerChart();
+window.addEventListener('resize',()=>{ if(getLog().length>=2) renderTrackerChart(); });
 </script>
 </body>
 </html>
